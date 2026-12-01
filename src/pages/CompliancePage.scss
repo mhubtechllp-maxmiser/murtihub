@@ -1,0 +1,140 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.compliance-section {
+  background-color: $color-bg;
+
+  .compliance-empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: $color-text-secondary;
+  }
+
+  .compliance-heading {
+    font-family: $font-mono;
+    font-size: $font-size-xs;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: $color-accent;
+    margin: 0 0 1.5rem;
+  }
+
+  .cert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 3.5rem;
+  }
+
+  .cert-card {
+    background: $color-white;
+    border: 1px solid $color-border-subtle;
+    border-radius: $radius-sm;
+    padding: 1.6rem;
+    box-shadow: $shadow-sm;
+    display: flex;
+    flex-direction: column;
+
+    .cert-icon {
+      color: $color-accent;
+      margin-bottom: 0.85rem;
+    }
+
+    .cert-name {
+      font-size: $font-size-md;
+      color: $color-primary;
+      margin: 0 0 1rem;
+    }
+
+    .cert-dl {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      > div {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        gap: 0.75rem;
+      }
+
+      dt {
+        font-size: $font-size-xs;
+        color: $color-text-secondary;
+      }
+
+      dd {
+        margin: 0;
+        font-size: $font-size-sm;
+        color: $color-text-primary;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    .is-mono {
+      font-family: $font-mono;
+    }
+
+    .cert-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: auto;
+      padding-top: 1rem;
+      font-size: $font-size-sm;
+      color: $color-accent;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .policy-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    border-top: 1px solid $color-border-subtle;
+    margin-bottom: 2.5rem;
+
+    @include respond-to(md) {
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: 3rem;
+    }
+  }
+
+  .policy-item {
+    padding: 1.5rem 0;
+    border-bottom: 1px solid $color-border-subtle;
+
+    h3 {
+      font-size: $font-size-md;
+      color: $color-primary;
+      margin: 0 0 0.5rem;
+    }
+
+    p {
+      font-family: $font-sans;
+      font-size: $font-size-sm;
+      line-height: $lh-relaxed;
+      color: $color-text-secondary;
+      margin: 0;
+    }
+  }
+
+  .compliance-company-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: $font-size-sm;
+    font-weight: 600;
+    color: $color-accent;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

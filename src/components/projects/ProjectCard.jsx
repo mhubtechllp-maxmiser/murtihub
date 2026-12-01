@@ -3,7 +3,8 @@ import { ArrowUpRight } from 'lucide-react';
 import './Projects.scss';
 
 export default function ProjectCard({ project, index }) {
-  const { id, slug, name, status, description, image, gridSpan, liveUrl } = project;
+  const { id, slug, name, status, description, image, gridSpan, liveUrl, clientName, clientType, sector, year, scope, outcome } = project;
+  const caseMeta = [clientType, sector, year].filter((x) => x && x.trim());
   // 1st, 3rd, 5th -> odd (light variant) | 2nd, 4th, 6th -> even (blue variant)
   const isEven = (index + 1) % 2 === 0;
   const projectUrl = liveUrl || `https://${slug}.murtihub.co.in`;
@@ -52,7 +53,34 @@ export default function ProjectCard({ project, index }) {
             <h3 className="project-headline">{name}</h3>
           </div>
 
+          {caseMeta.length > 0 && (
+            <p className="project-case-meta">{caseMeta.join('  ·  ')}</p>
+          )}
+
           <p className="project-summary">{description}</p>
+
+          {(clientName || scope || outcome) && (
+            <dl className="project-case-details">
+              {clientName && (
+                <div>
+                  <dt>Client</dt>
+                  <dd>{clientName}</dd>
+                </div>
+              )}
+              {scope && (
+                <div>
+                  <dt>Scope</dt>
+                  <dd>{scope}</dd>
+                </div>
+              )}
+              {outcome && (
+                <div>
+                  <dt>Outcome</dt>
+                  <dd>{outcome}</dd>
+                </div>
+              )}
+            </dl>
+          )}
 
           <div className="project-live-action">
             <span className="project-live-link">

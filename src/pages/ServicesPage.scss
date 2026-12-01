@@ -285,3 +285,73 @@
   }
 }
 
+
+// ── Delivery capabilities (CMS) ──────────────────────────────────────────────
+.delivery-capabilities-section {
+  .delivery-eyebrow {
+    display: block;
+    font-family: $font-mono;
+    font-size: $font-size-xs;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: $color-accent;
+    margin-bottom: 1rem;
+  }
+
+  .delivery-title {
+    color: $color-primary;
+    margin-bottom: 1rem;
+  }
+
+  .delivery-intro {
+    max-width: 760px;
+    margin-bottom: 2.5rem;
+  }
+
+  .delivery-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+
+    @include respond-to(md) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .delivery-card {
+    background: $color-white;
+    border: 1px solid $color-border-subtle;
+    border-radius: $radius-sm;
+    padding: 1.75rem;
+
+    .delivery-card-title {
+      font-size: $font-size-md;
+      color: $color-primary;
+      margin: 0 0 1rem;
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-family: $font-sans;
+      font-size: $font-size-sm;
+      line-height: $lh-normal;
+      color: $color-text-secondary;
+
+      svg {
+        flex-shrink: 0;
+        margin-top: 0.2rem;
+      }
+    }
+  }
+}

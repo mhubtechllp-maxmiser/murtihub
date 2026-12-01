@@ -12,5 +12,7 @@ export const footerNavigation = [
   { label: "Services", path: "/services" },
   { label: "Projects", path: "/projects" },
   { label: "Leadership", path: "/leadership" },
+  { label: "Company Info", path: "/company" },
+  { label: "Compliance", path: "/compliance" },
   { label: "Contact", path: "/contact" }
 ];

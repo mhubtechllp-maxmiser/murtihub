@@ -14,6 +14,10 @@ import {
   KeyRound,
   Save,
   Users,
+  Landmark,
+  Info,
+  Layers,
+  BadgeCheck,
 } from 'lucide-react';
 import { cmsService } from '../services/cmsService';
 import { api } from '../services/api';
@@ -23,6 +27,12 @@ import AdminUserManager from '../components/admin/AdminUserManager';
 import AccountSecurityEditor from '../components/admin/AccountSecurityEditor';
 import ProjectModal from '../components/admin/ProjectModal';
 import LeadershipEditor from '../components/admin/LeadershipEditor';
+import CompanyProfileEditor from '../components/admin/CompanyProfileEditor';
+import AboutProfileEditor from '../components/admin/AboutProfileEditor';
+import ServicesEditor from '../components/admin/ServicesEditor';
+import DeliveryCapabilitiesEditor from '../components/admin/DeliveryCapabilitiesEditor';
+import ComplianceEditor from '../components/admin/ComplianceEditor';
+import HomeGovtEditor from '../components/admin/HomeGovtEditor';
 import './AdminStudioPage.scss';
 
 export default function AdminStudioPage() {
@@ -197,6 +207,15 @@ export default function AdminStudioPage() {
                 <span>Executive Leadership</span>
               </button>
 
+              <button
+                type="button"
+                className={`admin-tab-btn ${activeTab === 'services' ? 'is-active' : ''}`}
+                onClick={() => setActiveTab('services')}
+              >
+                <Layers size={18} />
+                <span>Services & Capabilities</span>
+              </button>
+
               
 
               
@@ -228,6 +247,33 @@ export default function AdminStudioPage() {
               >
                 <Settings size={18} />
                 <span>Brand & Legal Standards</span>
+              </button>
+
+              <button
+                type="button"
+                className={`admin-tab-btn ${activeTab === 'company' ? 'is-active' : ''}`}
+                onClick={() => setActiveTab('company')}
+              >
+                <Landmark size={18} />
+                <span>Company & Statutory Info</span>
+              </button>
+
+              <button
+                type="button"
+                className={`admin-tab-btn ${activeTab === 'about' ? 'is-active' : ''}`}
+                onClick={() => setActiveTab('about')}
+              >
+                <Info size={18} />
+                <span>About Page Content</span>
+              </button>
+
+              <button
+                type="button"
+                className={`admin-tab-btn ${activeTab === 'compliance' ? 'is-active' : ''}`}
+                onClick={() => setActiveTab('compliance')}
+              >
+                <BadgeCheck size={18} />
+                <span>Compliance & Govt Section</span>
               </button>
 
               <div className="sidebar-group-title" style={{ marginTop: '20px' }}>Security & Credentials</div>
@@ -590,6 +636,24 @@ export default function AdminStudioPage() {
             {/* 8. ACCOUNT SECURITY TAB (CHANGE PASSWORD) */}
             {/* ========================================================= */}
             {activeTab === 'leadership' && <LeadershipEditor />}
+
+            {activeTab === 'company' && <CompanyProfileEditor />}
+
+            {activeTab === 'about' && <AboutProfileEditor />}
+
+            {activeTab === 'compliance' && (
+              <>
+                <ComplianceEditor />
+                <HomeGovtEditor />
+              </>
+            )}
+
+            {activeTab === 'services' && (
+              <>
+                <ServicesEditor />
+                <DeliveryCapabilitiesEditor />
+              </>
+            )}
 
             {activeTab === 'security' && <AccountSecurityEditor />}
 

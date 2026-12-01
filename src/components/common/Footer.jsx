@@ -6,11 +6,24 @@ import './Footer.scss';
 
 export default function Footer() {
   const [brand, setBrand] = useState(cmsService.getBrand());
+  const [company, setCompany] = useState(cmsService.getCompanyProfile());
 
   useEffect(() => {
     const unsub = cmsService.subscribe('brand', setBrand);
-    return () => unsub();
+    const unsubCompany = cmsService.subscribe('company_profile', setCompany);
+    return () => {
+      unsub();
+      unsubCompany();
+    };
   }, []);
+
+  // Statutory identifiers: shown only once an admin has entered them.
+  const legalItems = [
+    company?.legalName,
+    company?.llpin && `LLPIN: ${company.llpin}`,
+    company?.gstin && `GSTIN: ${company.gstin}`,
+    company?.udyam && `Udyam: ${company.udyam}`,
+  ].filter(Boolean);
 
   return (
     <footer className="site-footer" role="contentinfo">
@@ -53,6 +66,21 @@ export default function Footer() {
             </div>
           </div>
         </div>
+
+        {/* Statutory Identity Strip */}
+        {(legalItems.length > 0 || company?.registeredAddress) && (
+          <div className="footer-legal">
+            {legalItems.length > 0 && (
+              <p className="footer-legal-ids">{legalItems.join('  •  ')}</p>
+            )}
+            {company?.registeredAddress && (
+              <p className="footer-legal-address">
+                Registered Office: {company.registeredAddress.replace(/\s*\n\s*/g, ', ')}
+              </p>
+            )}
+            <Link to="/company" className="footer-legal-link">Company Information</Link>
+          </div>
+        )}
 
         {/* Bottom Copyright & Legal Strip */}
         <div className="footer-bottom">

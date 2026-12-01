@@ -41,6 +41,11 @@ const cmsState = {
   journey_stages: null,
   architecture: null,
   tech_arsenal: null,
+  company_profile: null,
+  about_profile: null,
+  delivery_capabilities: null,
+  compliance: null,
+  home_govt: null,
 };
 
 // Sync lifecycle status
@@ -112,6 +117,11 @@ if (typeof window !== 'undefined') {
     'journey_stages',
     'architecture',
     'tech_arsenal',
+    'company_profile',
+    'about_profile',
+    'delivery_capabilities',
+    'compliance',
+    'home_govt',
   ].forEach((key) => {
     const cached = getCached(key);
     if (cached !== null) {
@@ -170,6 +180,11 @@ export const cmsService = {
           cmsState.journey_stages = data.journey_stages || null;
           cmsState.architecture = data.architecture || null;
           cmsState.tech_arsenal = data.tech_arsenal || null;
+          cmsState.company_profile = data.company_profile || null;
+          cmsState.about_profile = data.about_profile || null;
+          cmsState.delivery_capabilities = data.delivery_capabilities || null;
+          cmsState.compliance = data.compliance || null;
+          cmsState.home_govt = data.home_govt || null;
 
           // Cache verified database responses for offline resilience
           Object.entries(cmsState).forEach(([key, val]) => {
@@ -251,6 +266,62 @@ export const cmsService = {
     const updated = { ...current, ...newData };
     await this.persistKey('brand', updated);
     return updated;
+  },
+
+  // ==========================================
+  // COMPANY PROFILE / STATUTORY DETAILS (MongoDB site_contents)
+  // Only verified values entered by an admin are ever shown; no defaults.
+  // ==========================================
+  getCompanyProfile() {
+    return cmsState.company_profile;
+  },
+  async updateCompanyProfile(profile) {
+    await this.persistKey('company_profile', profile);
+    return profile;
+  },
+
+  // ==========================================
+  // ABOUT PROFILE (overview, highlights, milestones, team) — no defaults
+  // ==========================================
+  getAboutProfile() {
+    return cmsState.about_profile;
+  },
+  async updateAboutProfile(profile) {
+    await this.persistKey('about_profile', profile);
+    return profile;
+  },
+
+  // ==========================================
+  // DELIVERY CAPABILITIES (Services page) — no defaults
+  // ==========================================
+  getDeliveryCapabilities() {
+    return cmsState.delivery_capabilities;
+  },
+  async updateDeliveryCapabilities(data) {
+    await this.persistKey('delivery_capabilities', data);
+    return data;
+  },
+
+  // ==========================================
+  // COMPLIANCE (certifications & policy statements) — no defaults
+  // ==========================================
+  getCompliance() {
+    return cmsState.compliance;
+  },
+  async updateCompliance(data) {
+    await this.persistKey('compliance', data);
+    return data;
+  },
+
+  // ==========================================
+  // HOME — GOVERNMENT & PSU SECTION / COMPANY PROFILE PDF — no defaults
+  // ==========================================
+  getHomeGovt() {
+    return cmsState.home_govt;
+  },
+  async updateHomeGovt(data) {
+    await this.persistKey('home_govt', data);
+    return data;
   },
 
   // ==========================================
@@ -373,6 +444,11 @@ export const cmsService = {
         : ['React', 'Node.js'],
       outcome: newProj.outcome || '',
       relatedProjects: newProj.relatedProjects || [],
+      clientName: newProj.clientName || '',
+      clientType: newProj.clientType || '',
+      sector: newProj.sector || '',
+      year: newProj.year || '',
+      scope: newProj.scope || '',
     };
     const updated = [...current, project];
     await this.persistKey('projects', updated);

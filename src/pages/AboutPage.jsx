@@ -1,6 +1,8 @@
 ﻿import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Lock, Award, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ShieldCheck, Lock, Award, Users, ArrowRight } from 'lucide-react';
 import { cmsService } from '../services/cmsService';
+import { hasValue } from '../data/companyProfileFields';
 import SectionHeading from '../components/common/SectionHeading';
 import CTASection from '../components/common/CTASection';
 import './AboutPage.scss';
@@ -21,18 +23,39 @@ const ethosPillars = [
 ];
 
 export default function AboutPage() {
-  const [brand, setBrand] = useState(cmsService.getBrand());
+  const [about, setAbout] = useState(cmsService.getAboutProfile());
+  const [company, setCompany] = useState(cmsService.getCompanyProfile());
 
   useEffect(() => {
-    const unsubBrand = cmsService.subscribe('brand', setBrand);
-    return () => { unsubBrand(); };
+    const unsubAbout = cmsService.subscribe('about_profile', setAbout);
+    const unsubCompany = cmsService.subscribe('company_profile', setCompany);
+    return () => {
+      unsubAbout();
+      unsubCompany();
+    };
   }, []);
 
-  const aboutStats = [
-    { value: brand.incorporationYear || '2026', label: 'Incorporated Enterprise' },
-    { value: '100%', label: 'Client IP Ownership' },
-    { value: '99.99%', label: 'Availability SLA' }
-  ];
+  // Everything factual below comes from the CMS; empty data hides the section.
+  const a = about || {};
+  const c = company || {};
+  const highlights = (a.highlights || []).filter((h) => hasValue(h?.value) && hasValue(h?.label));
+  const milestones = (a.milestones || []).filter((m) => hasValue(m?.year) && hasValue(m?.title));
+  const overviewParas = hasValue(a.overview)
+    ? a.overview.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)
+    : [];
+  const team = a.team || {};
+  const teamBreakdown = (team.breakdown || []).filter((t) => hasValue(t?.role) && hasValue(t?.count));
+  const hasTeam = hasValue(team.total) || teamBreakdown.length > 0;
+
+  const glanceFacts = [
+    ['Legal Name', c.legalName],
+    ['Constitution', c.entityType],
+    ['Incorporated', c.incorporationDate],
+    ['LLPIN', c.llpin],
+    ['MSME Status', c.udyamCategory && `${c.udyamCategory} Enterprise (Udyam registered)`],
+    ['Team Strength', hasValue(team.total) && `${team.total}${team.asOf ? ` (as of ${team.asOf})` : ''}`],
+    ['Headquarters', a.headquarters],
+  ].filter(([, v]) => hasValue(v) && v);
 
   return (
     <div className="about-page-root">
@@ -92,19 +115,56 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Institutional Statistics */}
-      <section className="about-stats-strip">
-        <div className="container">
-          <div className="about-stats-grid">
-            {aboutStats.map((stat, idx) => (
-              <div key={idx} className="about-stat-box">
-                <span className="box-val">{stat.value}</span>
-                <span className="box-lbl">{stat.label}</span>
-              </div>
-            ))}
+      {/* Key Highlights (CMS) */}
+      {highlights.length > 0 && (
+        <section className="about-stats-strip">
+          <div className="container">
+            <div className="about-stats-grid">
+              {highlights.map((stat, idx) => (
+                <div key={idx} className="about-stat-box">
+                  <span className="box-val">{stat.value}</span>
+                  <span className="box-lbl">{stat.label}</span>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      {/* Company Overview & At-a-Glance (CMS) */}
+      {(overviewParas.length > 0 || glanceFacts.length > 0) && (
+        <section className="section section-surface about-overview-section">
+          <div className="container">
+            <div className="about-overview-grid">
+              <div className="overview-text">
+                <span className="overview-eyebrow">WHO WE ARE</span>
+                <h2 className="text-h2">Company Overview</h2>
+                {overviewParas.map((para, i) => (
+                  <p key={i} className={i === 0 ? 'lead-paragraph' : ''}>{para}</p>
+                ))}
+              </div>
+
+              {glanceFacts.length > 0 && (
+                <aside className="overview-facts" aria-label="Company at a glance">
+                  <h3 className="facts-title">At a Glance</h3>
+                  <dl>
+                    {glanceFacts.map(([label, value]) => (
+                      <div key={label} className="fact-row">
+                        <dt>{label}</dt>
+                        <dd>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <Link to="/company" className="facts-link">
+                    <span>Full statutory details</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                </aside>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Origin & Founding Narrative */}
       <section className="section section-light about-narrative-section">
@@ -148,6 +208,61 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      {/* Journey / Milestones (CMS) */}
+      {milestones.length > 0 && (
+        <section className="section section-light about-timeline-section">
+          <div className="container">
+            <SectionHeading
+              eyebrow="Our Journey"
+              title="Milestones."
+              description="Key moments in the growth of the firm."
+            />
+            <ol className="about-timeline">
+              {milestones.map((m, i) => (
+                <li key={`${m.year}-${i}`} className="timeline-item">
+                  <span className="timeline-year">{m.year}</span>
+                  <div className="timeline-body">
+                    <h3 className="timeline-title">{m.title}</h3>
+                    {hasValue(m.description) && <p>{m.description}</p>}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
+      {/* Team (CMS) */}
+      {hasTeam && (
+        <section className="section section-surface about-team-section">
+          <div className="container">
+            <SectionHeading
+              eyebrow="Our Team"
+              title="People Behind The Work."
+              description={hasValue(a.teamNote) ? a.teamNote : 'In-house professionals across engineering, data and delivery.'}
+            />
+            <div className="team-grid">
+              {hasValue(team.total) && (
+                <div className="team-total">
+                  <span className="team-total-val">{team.total}</span>
+                  <span className="team-total-lbl">Total team strength{hasValue(team.asOf) ? ` · as of ${team.asOf}` : ''}</span>
+                </div>
+              )}
+              {teamBreakdown.map((t, i) => (
+                <div key={`${t.role}-${i}`} className="team-role">
+                  <span className="team-role-count">{t.count}</span>
+                  <span className="team-role-name">{t.role}</span>
+                </div>
+              ))}
+            </div>
+            <Link to="/leadership" className="team-leadership-link">
+              <span>Meet our leadership</span>
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* Organizational Ethos */}
       <section className="section section-surface about-ethos-section">

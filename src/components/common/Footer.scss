@@ -221,6 +221,37 @@
   }
 }
 
+// Statutory identity strip
+.footer-legal {
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+
+  p {
+    margin: 0 0 0.3rem;
+    font-family: $font-sans;
+    font-size: $font-size-2xs;
+    color: rgba(255, 255, 255, 0.6);
+    overflow-wrap: anywhere;
+  }
+
+  .footer-legal-ids {
+    font-family: $font-mono;
+    letter-spacing: 0.02em;
+  }
+
+  .footer-legal-link {
+    font-size: $font-size-2xs;
+    color: #93c5fd;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
 // Bottom strip
 .footer-bottom {
   display: flex;

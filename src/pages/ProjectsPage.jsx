@@ -22,7 +22,18 @@ export default function ProjectsPage() {
     cmsService.initRemoteSync(true).catch(() => {});
   };
 
+  const [filter, setFilter] = useState('all');
   const projectList = Array.isArray(projects) ? projects : [];
+
+  // Filters appear only for client types actually present in the data.
+  const GOVT_TYPES = ['Central Government', 'State Government', 'PSU'];
+  const filterDefs = [
+    { id: 'govt', label: 'Government & PSU', test: (p) => GOVT_TYPES.includes(p.clientType) },
+    { id: 'enterprise', label: 'Enterprise', test: (p) => p.clientType === 'Private Enterprise' },
+    { id: 'product', label: 'Our Products', test: (p) => p.clientType === 'In-house Product' },
+  ].filter((f) => projectList.some(f.test));
+  const activeFilter = filterDefs.find((f) => f.id === filter);
+  const visibleProjects = activeFilter ? projectList.filter(activeFilter.test) : projectList;
 
   return (
     <div className="projects-page-root">
@@ -55,7 +66,27 @@ export default function ProjectsPage() {
           )}
 
           {projectList.length > 0 ? (
-            <ProjectShowcase projects={projectList} />
+            <>
+              {filterDefs.length > 0 && (
+                <div className="projects-filter-bar" role="group" aria-label="Filter projects">
+                  <button type="button" className={!activeFilter ? 'is-active' : ''} onClick={() => setFilter('all')}>
+                    All
+                  </button>
+                  {filterDefs.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      className={filter === f.id ? 'is-active' : ''}
+                      onClick={() => setFilter(f.id)}
+                      aria-pressed={filter === f.id}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <ProjectShowcase projects={visibleProjects} />
+            </>
           ) : syncStatus.isLoading ? (
             <div className="cms-section-loading" style={{ textAlign: 'center', padding: '4rem 1rem' }}>
               <div className="loading-spinner" style={{ margin: '0 auto 1rem' }} />

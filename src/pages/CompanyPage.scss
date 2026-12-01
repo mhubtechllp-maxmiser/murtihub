@@ -1,0 +1,135 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.company-details-section {
+  background-color: $color-bg;
+
+  .cms-status-banner {
+    margin-bottom: 2rem;
+  }
+
+  .company-empty {
+    text-align: center;
+    padding: 4rem 1rem;
+    color: $color-text-secondary;
+  }
+
+  .company-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+
+    @include respond-to(md) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .company-card {
+    background: $color-white;
+    border: 1px solid $color-border-subtle;
+    border-radius: $radius-sm;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    box-shadow: $shadow-sm;
+
+    &.company-card-wide {
+      @include respond-to(md) {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  .company-card-title {
+    font-family: $font-mono;
+    font-size: $font-size-xs;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $color-accent;
+    margin: 0 0 1.25rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid $color-divider;
+  }
+
+  .company-dl {
+    margin: 0;
+  }
+
+  .company-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px dashed $color-divider;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    @include respond-to(sm) {
+      grid-template-columns: minmax(160px, 40%) 1fr;
+      gap: 1rem;
+    }
+
+    dt {
+      font-size: $font-size-sm;
+      color: $color-text-secondary;
+    }
+
+    dd {
+      margin: 0;
+      font-size: $font-size-base;
+      color: $color-text-primary;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .is-mono {
+    font-family: $font-mono;
+    font-size: $font-size-sm;
+    letter-spacing: 0.02em;
+  }
+
+  .company-verify-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 1rem;
+    font-size: $font-size-sm;
+    color: $color-accent;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .company-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: $font-size-sm;
+
+    th,
+    td {
+      text-align: left;
+      padding: 0.75rem 0.5rem;
+      border-bottom: 1px solid $color-divider;
+    }
+
+    th {
+      font-weight: 600;
+      color: $color-text-secondary;
+    }
+
+    td {
+      color: $color-text-primary;
+    }
+  }
+}
+
+.company-profile-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+}

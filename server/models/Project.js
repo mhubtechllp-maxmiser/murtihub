@@ -28,6 +28,12 @@ const ProjectSchema = new mongoose.Schema(
     stack: [{ type: String }],
     outcome: { type: String, default: '' },
     relatedProjects: [{ type: String }],
+    // Case-study fields (optional) used for Government / PSU credentials
+    clientName: { type: String, default: '' },
+    clientType: { type: String, default: '' }, // Government | PSU | Private Enterprise | In-house Product
+    sector: { type: String, default: '' },
+    year: { type: String, default: '' },
+    scope: { type: String, default: '' },
   },
   {
     collection: 'projects',

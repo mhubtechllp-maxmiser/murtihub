@@ -10,6 +10,7 @@ import SectionHeading from '../components/common/SectionHeading';
 import ServiceGrid from '../components/services/ServiceGrid';
 import ProjectShowcase from '../components/projects/ProjectShowcase';
 import CTASection from '../components/common/CTASection';
+import GovtSection from '../components/home/GovtSection';
 import './HomePage.scss';
 
 export default function HomePage() {
@@ -106,7 +107,7 @@ export default function HomePage() {
         <div className="container">
           <SectionHeading
             eyebrow="Capabilities & Disciplines"
-            title="Our Proposed Services"
+            title="Our Services"
             alignment="split"
             action={
               <Link to="/services" className="btn btn-outline services-toggle-btn">
@@ -130,6 +131,9 @@ export default function HomePage() {
           )}
         </div>
       </section>
+
+      {/* Government & PSU (CMS, hidden unless enabled) */}
+      <GovtSection />
 
       {/* 5. Proven Production Realities (Featured Projects) */}
       <section className="section section-light home-projects-section" aria-label="Production Case Studies">

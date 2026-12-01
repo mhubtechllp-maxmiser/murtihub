@@ -8,11 +8,14 @@ import './ServicesPage.scss';
 export default function ServicesPage() {
   const [services, setServices] = useState(cmsService.getServices());
   const [syncStatus, setSyncStatus] = useState(cmsService.getStatus());
+  const [delivery, setDelivery] = useState(cmsService.getDeliveryCapabilities());
 
   useEffect(() => {
+    const unsubDelivery = cmsService.subscribe('delivery_capabilities', setDelivery);
     const unsubServices = cmsService.subscribe('services', setServices);
     const unsubStatus = cmsService.subscribe('__status__', setSyncStatus);
     return () => {
+      unsubDelivery();
       unsubServices();
       unsubStatus();
     };
@@ -23,6 +26,9 @@ export default function ServicesPage() {
   };
 
   const serviceList = Array.isArray(services) ? services : [];
+  const deliveryGroups = (delivery?.groups || [])
+    .map((g) => ({ ...g, items: (g.items || []).filter((x) => x && x.trim()) }))
+    .filter((g) => g.title && g.items.length > 0);
 
   return (
     <div className="services-page-root">
@@ -132,6 +138,32 @@ export default function ServicesPage() {
           )}
         </div>
       </section>
+
+      {/* Delivery Capabilities (CMS) */}
+      {deliveryGroups.length > 0 && (
+        <section className="section section-surface delivery-capabilities-section">
+          <div className="container">
+            <span className="delivery-eyebrow">DELIVERY CAPABILITIES</span>
+            <h2 className="text-h2 delivery-title">{delivery.title || 'How We Deliver'}</h2>
+            {delivery.intro && <p className="lead-paragraph delivery-intro">{delivery.intro}</p>}
+            <div className="delivery-grid">
+              {deliveryGroups.map((g, gi) => (
+                <div key={`${g.title}-${gi}`} className="delivery-card">
+                  <h3 className="delivery-card-title">{g.title}</h3>
+                  <ul>
+                    {g.items.map((item, ii) => (
+                      <li key={ii}>
+                        <Check size={15} className="text-accent" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* CTA */}
       <CTASection

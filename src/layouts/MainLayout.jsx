@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
+import SeoManager from '../components/common/SeoManager';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -21,6 +22,7 @@ export default function MainLayout() {
   return (
     <div className="site-wrapper">
       <ScrollToTop />
+      <SeoManager />
       <Navbar />
       <main id="main-content" className="site-main">
         <Outlet />

@@ -1,16 +1,10 @@
 @use '../styles/variables' as *;
-@use '../styles/mixins' as *;
 
 .leadership-page-root {
-  width: 100%;
+  background: var(--mh-bg);
 }
 
-.leader-showcase-section {
-  background-color: $color-bg;
-
-  .leaders-grid-showcase {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(3rem, 5vw, 5rem);
-  }
+.leaders-grid-showcase {
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 2rem);
 }

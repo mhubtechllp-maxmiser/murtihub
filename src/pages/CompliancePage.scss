@@ -1,140 +1,173 @@
 @use '../styles/variables' as *;
 @use '../styles/mixins' as *;
 
-.compliance-section {
-  background-color: $color-bg;
+.compliance-page-root {
+  background: var(--mh-bg);
+}
 
-  .compliance-empty {
-    text-align: center;
-    padding: 3rem 1rem;
-    color: $color-text-secondary;
+.compliance-heading {
+  @include eyebrow;
+  margin: 0 0 1.5rem;
+}
+
+.cert-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 1.25rem;
+  margin-bottom: 4rem;
+}
+
+.cert-card {
+  @include card($radius-xl);
+  @include card-hover;
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: -40%;
+    right: -30%;
+    width: 60%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--mh-accent-soft), transparent);
+    pointer-events: none;
   }
 
-  .compliance-heading {
+  .cert-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.6rem;
+    border-radius: $radius-md;
+    background: var(--mh-gradient-accent);
+    color: #fff;
+    box-shadow: 0 6px 20px var(--mh-glow);
+    margin-bottom: 1.25rem;
+  }
+}
+
+.cert-name {
+  font-family: $font-display;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--mh-ink);
+  margin-bottom: 1rem;
+}
+
+.cert-dl {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+
+  div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 0.75rem;
+    font-size: 0.87rem;
+  }
+
+  dt {
+    color: var(--mh-muted);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--mh-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .is-mono {
     font-family: $font-mono;
-    font-size: $font-size-xs;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: $color-accent;
-    margin: 0 0 1.5rem;
+    font-size: 0.82rem;
   }
+}
 
-  .cert-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1.25rem;
-    margin-bottom: 3.5rem;
+.cert-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 1.25rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--mh-accent-ink);
+  transition: gap $transition-fast;
+
+  &:hover {
+    gap: 0.65rem;
   }
+}
 
-  .cert-card {
-    background: $color-white;
-    border: 1px solid $color-border-subtle;
-    border-radius: $radius-sm;
-    padding: 1.6rem;
-    box-shadow: $shadow-sm;
-    display: flex;
-    flex-direction: column;
+.policy-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-bottom: 3rem;
 
-    .cert-icon {
-      color: $color-accent;
-      margin-bottom: 0.85rem;
-    }
-
-    .cert-name {
-      font-size: $font-size-md;
-      color: $color-primary;
-      margin: 0 0 1rem;
-    }
-
-    .cert-dl {
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-
-      > div {
-        display: grid;
-        grid-template-columns: 110px 1fr;
-        gap: 0.75rem;
-      }
-
-      dt {
-        font-size: $font-size-xs;
-        color: $color-text-secondary;
-      }
-
-      dd {
-        margin: 0;
-        font-size: $font-size-sm;
-        color: $color-text-primary;
-        overflow-wrap: anywhere;
-      }
-    }
-
-    .is-mono {
-      font-family: $font-mono;
-    }
-
-    .cert-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      margin-top: auto;
-      padding-top: 1rem;
-      font-size: $font-size-sm;
-      color: $color-accent;
-      text-decoration: none;
-
-      &:hover {
-        text-decoration: underline;
-      }
-    }
+  @include respond-to(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
-  .policy-list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0;
-    border-top: 1px solid $color-border-subtle;
-    margin-bottom: 2.5rem;
+.policy-item {
+  @include card($radius-lg);
+  position: relative;
+  padding: 1.6rem 1.6rem 1.6rem 4.6rem;
 
-    @include respond-to(md) {
-      grid-template-columns: repeat(2, 1fr);
-      column-gap: 3rem;
-    }
-  }
-
-  .policy-item {
-    padding: 1.5rem 0;
-    border-bottom: 1px solid $color-border-subtle;
-
-    h3 {
-      font-size: $font-size-md;
-      color: $color-primary;
-      margin: 0 0 0.5rem;
-    }
-
-    p {
-      font-family: $font-sans;
-      font-size: $font-size-sm;
-      line-height: $lh-relaxed;
-      color: $color-text-secondary;
-      margin: 0;
-    }
-  }
-
-  .compliance-company-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-size: $font-size-sm;
+  .policy-num {
+    position: absolute;
+    left: 1.5rem;
+    top: 1.5rem;
+    font-family: $font-display;
+    font-size: 1.9rem;
     font-weight: 600;
-    color: $color-accent;
-    text-decoration: none;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--mh-accent);
+  }
 
-    &:hover {
-      text-decoration: underline;
+  h3 {
+    font-family: $font-display;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--mh-ink);
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--mh-muted);
+    white-space: pre-line;
+  }
+}
+
+.compliance-company-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: $radius-pill;
+  border: 1px solid var(--mh-border-strong);
+  background: var(--mh-surface);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--mh-ink);
+  transition: all $transition-fast;
+
+  svg {
+    color: var(--mh-accent);
+    transition: transform $transition-fast;
+  }
+
+  &:hover {
+    border-color: var(--mh-accent-line);
+
+    svg {
+      transform: translateX(3px);
     }
   }
 }

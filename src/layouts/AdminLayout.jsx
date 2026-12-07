@@ -24,7 +24,7 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="admin-wrapper">
+    <div className="admin-wrapper" data-theme-scope="light">
       <header className="admin-header">
         <div className="admin-header-container">
           <div className="admin-brand-cluster">

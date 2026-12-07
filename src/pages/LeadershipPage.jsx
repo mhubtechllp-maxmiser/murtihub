@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { cmsService } from '../services/cmsService';
-import LeaderProfile from '../components/leadership/LeaderProfile';
+import LeadersStage from '../components/leadership/LeadersStage';
 import CTASection from '../components/common/CTASection';
+import LeadershipHero from '../components/leadership/LeadershipHero';
 import './LeadershipPage.scss';
 
 export default function LeadershipPage() {
@@ -26,56 +27,51 @@ export default function LeadershipPage() {
 
   return (
     <div className="leadership-page-root">
-      {/* Header Banner */}
-      <section className="page-header-banner" aria-label="Executive Leadership">
-        <div className="container">
-          <span className="banner-eyebrow">Stewardship // Executive Governance</span>
-          <h1 className="banner-title text-display">
-            Executive Leadership & Stewardship.
-          </h1>
-          <p className="banner-desc lead-paragraph">
-            Guided by institutional values, ethical advocacy, and long-horizon engineering commitments
-            for ambitious enterprises worldwide.
-          </p>
-        </div>
-      </section>
+      <LeadershipHero leaders={leaders} />
 
       {/* Leadership Profile Showcase */}
-      <section className="section section-light leader-showcase-section" aria-label="Designated Partners">
-        <div className="container">
+      {leaders.length > 0 ? (
+        <>
           {syncStatus.isError && (
-            <div className="cms-status-banner cms-error" role="alert" style={{ marginBottom: '2rem' }}>
-              <AlertCircle size={18} />
-              <span>Failed to load executive leadership from MongoDB: {syncStatus.error}</span>
-              <button type="button" className="retry-btn" onClick={handleRetry}>
-                <RefreshCw size={14} />
-                <span>Retry</span>
-              </button>
+            <div className="container">
+              <div className="cms-status-banner cms-error" role="alert" style={{ margin: '2rem 0' }}>
+                <AlertCircle size={18} />
+                <span>Failed to load executive leadership from MongoDB: {syncStatus.error}</span>
+                <button type="button" className="retry-btn" onClick={handleRetry}>
+                  <RefreshCw size={14} />
+                  <span>Retry</span>
+                </button>
+              </div>
             </div>
           )}
-
-          {leaders.length > 0 ? (
-            <div className="leaders-grid-showcase">
-              {leaders.map((leader, index) => (
-                <LeaderProfile
-                  key={leader.id || index}
-                  leader={leader}
-                  index={index}
-                />
-              ))}
-            </div>
-          ) : syncStatus.isLoading ? (
-            <div className="cms-section-loading" style={{ textAlign: 'center', padding: '4rem 1rem' }}>
-              <div className="loading-spinner" style={{ margin: '0 auto 1rem' }} />
-              <p>Loading executive leadership profiles from MongoDB...</p>
-            </div>
-          ) : (
-            <div className="cms-section-empty" style={{ textAlign: 'center', padding: '4rem 1rem', color: '#64748b' }}>
-              <p>No executive leadership profiles are currently published in the database.</p>
-            </div>
-          )}
-        </div>
-      </section>
+          <LeadersStage leaders={leaders} />
+        </>
+      ) : (
+        <section className="section section-light leader-showcase-section" aria-label="Designated Partners">
+          <div className="container">
+            {syncStatus.isError && (
+              <div className="cms-status-banner cms-error" role="alert" style={{ marginBottom: '2rem' }}>
+                <AlertCircle size={18} />
+                <span>Failed to load executive leadership from MongoDB: {syncStatus.error}</span>
+                <button type="button" className="retry-btn" onClick={handleRetry}>
+                  <RefreshCw size={14} />
+                  <span>Retry</span>
+                </button>
+              </div>
+            )}
+            {syncStatus.isLoading ? (
+              <div className="cms-section-loading">
+                <div className="loading-spinner" />
+                <p>Loading executive leadership profiles from MongoDB...</p>
+              </div>
+            ) : (
+              <div className="cms-section-empty">
+                <p>No executive leadership profiles are currently published in the database.</p>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* CTA */}
       <CTASection

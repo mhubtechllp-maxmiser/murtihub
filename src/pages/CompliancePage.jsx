@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { BadgeCheck, ExternalLink, ArrowRight } from 'lucide-react';
 import { cmsService } from '../services/cmsService';
 import CTASection from '../components/common/CTASection';
+import PageHero from '../components/common/PageHero';
 import './CompliancePage.scss';
 
 const filled = (v) => typeof v === 'string' && v.trim() !== '';
@@ -26,31 +27,28 @@ export default function CompliancePage() {
 
   return (
     <div className="compliance-page-root">
-      <section className="page-header-banner">
-        <div className="container">
-          <span className="banner-eyebrow">CERTIFICATIONS &amp; COMPLIANCE</span>
-          <h1 className="banner-title text-display">Standards We Hold Ourselves To.</h1>
-          <p className="banner-desc lead-paragraph">
-            Registrations, certifications and the policies that govern how we handle client data, people and
-            delivery. Copies of certificates are available to procurement teams on request.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Certifications & Compliance"
+        crumb="Compliance"
+        title="Standards We"
+        accent="Hold Ourselves To."
+        description="Registrations, certifications and the policies that govern how we handle client data, people and delivery. Copies of certificates are available to procurement teams on request."
+      />
 
-      <section className="section section-light compliance-section">
+      <section className="section section-light section-grid compliance-section">
         <div className="container">
           {isEmpty && (
-            <p className="compliance-empty">
+            <p className="cms-section-empty">
               {syncStatus.isLoading ? 'Loading…' : 'This page is being updated. Please contact us for compliance documents.'}
             </p>
           )}
 
           {certs.length > 0 && (
             <>
-              <h2 className="compliance-heading">Certifications &amp; Registrations</h2>
+              <h2 className="compliance-heading" data-reveal>Certifications &amp; Registrations</h2>
               <div className="cert-grid">
                 {certs.map((c, i) => (
-                  <article key={`${c.name}-${i}`} className="cert-card">
+                  <article key={`${c.name}-${i}`} className="cert-card mh-spot" data-reveal={i % 3}>
                     <BadgeCheck size={22} className="cert-icon" aria-hidden="true" />
                     <h3 className="cert-name">{c.name}</h3>
                     <dl className="cert-dl">
@@ -73,10 +71,11 @@ export default function CompliancePage() {
 
           {policies.length > 0 && (
             <>
-              <h2 className="compliance-heading">Policies &amp; Commitments</h2>
+              <h2 className="compliance-heading" data-reveal>Policies &amp; Commitments</h2>
               <div className="policy-list">
                 {policies.map((p, i) => (
-                  <article key={`${p.title}-${i}`} className="policy-item">
+                  <article key={`${p.title}-${i}`} className="policy-item" data-reveal={i % 2}>
+                    <span className="policy-num">{String(i + 1).padStart(2, '0')}</span>
                     <h3>{p.title}</h3>
                     <p>{p.text}</p>
                   </article>

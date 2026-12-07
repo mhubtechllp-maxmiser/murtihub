@@ -1,0 +1,101 @@
+// ==========================================
+// MURTIHUB TECHNOLOGIES — THEME TOKENS
+// Dark is the brand default; light is opt-in (toggle or saved preference).
+// Every colour in the site resolves through these custom properties.
+// ==========================================
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  // Surfaces
+  --mh-bg: #030a1d;
+  --mh-bg-2: #051029;
+  --mh-surface: #081631;
+  --mh-surface-2: #0b1b3c;
+  --mh-surface-3: #10244d;
+  --mh-deep: #020817;
+  --mh-overlay: rgba(2, 8, 23, 0.72);
+
+  // Lines
+  --mh-border: rgba(148, 178, 255, 0.12);
+  --mh-border-strong: rgba(148, 178, 255, 0.24);
+  --mh-grid-line: rgba(110, 160, 255, 0.06);
+
+  // Text
+  --mh-ink: #f3f6ff;
+  --mh-ink-2: #c7d5f5;
+  --mh-text: #d6e0f7;
+  --mh-muted: #8f9dbf;
+  --mh-faint: #5d6b8d;
+
+  // Brand
+  --mh-accent: #3a82ff;
+  --mh-accent-strong: #1463ff;
+  --mh-accent-ink: #8ab6ff;
+  --mh-accent-soft: rgba(58, 130, 255, 0.12);
+  --mh-accent-line: rgba(58, 130, 255, 0.45);
+  --mh-gradient-accent: linear-gradient(100deg, #0d55f5 0%, #1867ff 55%, #2f7bff 100%);
+  --mh-gradient-text: linear-gradient(100deg, #5a9bff 0%, #2f7bff 55%, #8ab6ff 100%);
+  --mh-glow: rgba(37, 99, 235, 0.35);
+  --mh-success: #34d399;
+  --mh-danger: #f87171;
+  --mh-warm: #ffd9b0;
+
+  // Elevation
+  --mh-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --mh-shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --mh-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.5);
+  --mh-card-highlight: linear-gradient(180deg, rgba(148, 178, 255, 0.06), rgba(148, 178, 255, 0) 40%);
+
+  // Chrome
+  --mh-nav-bg: rgba(3, 10, 29, 0.72);
+  --mh-input-bg: rgba(255, 255, 255, 0.03);
+  --mh-selection: rgba(58, 130, 255, 0.35);
+  --mh-scrollbar: rgba(148, 178, 255, 0.22);
+}
+
+:root[data-theme='light'],
+[data-theme-scope='light'] {
+  color-scheme: light;
+
+  --mh-bg: #f5f7fc;
+  --mh-bg-2: #ebf0f9;
+  --mh-surface: #ffffff;
+  --mh-surface-2: #f2f5fc;
+  --mh-surface-3: #e4ecfb;
+  --mh-deep: #061331;
+  --mh-overlay: rgba(10, 23, 51, 0.45);
+
+  --mh-border: rgba(10, 31, 68, 0.09);
+  --mh-border-strong: rgba(10, 31, 68, 0.18);
+  --mh-grid-line: rgba(10, 31, 68, 0.05);
+
+  --mh-ink: #0a1733;
+  --mh-ink-2: #1c3466;
+  --mh-text: #2a3856;
+  --mh-muted: #5a6784;
+  --mh-faint: #8a95ab;
+
+  --mh-accent: #1659f0;
+  --mh-accent-strong: #0d4ad8;
+  --mh-accent-ink: #1550d6;
+  --mh-accent-soft: rgba(22, 89, 240, 0.08);
+  --mh-accent-line: rgba(22, 89, 240, 0.35);
+  --mh-gradient-accent: linear-gradient(100deg, #0d4ad8 0%, #1659f0 55%, #2f7bff 100%);
+  --mh-gradient-text: linear-gradient(100deg, #0d4ad8 0%, #1659f0 55%, #3b82f6 100%);
+  --mh-glow: rgba(22, 89, 240, 0.18);
+  --mh-success: #059669;
+  --mh-danger: #dc2626;
+  --mh-warm: #c2410c;
+
+  --mh-shadow-sm: 0 1px 2px rgba(10, 31, 68, 0.06);
+  --mh-shadow-md: 0 10px 30px rgba(10, 31, 68, 0.08);
+  --mh-shadow-lg: 0 24px 60px rgba(10, 31, 68, 0.12);
+  --mh-card-highlight: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 40%);
+
+  --mh-nav-bg: rgba(245, 247, 252, 0.8);
+  --mh-input-bg: #ffffff;
+  --mh-selection: rgba(22, 89, 240, 0.18);
+  --mh-scrollbar: rgba(10, 31, 68, 0.2);
+}

@@ -1,6 +1,6 @@
-import React, { useState, useRef, useLayoutEffect } from 'react';
+import React, { useRef, useState, useLayoutEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { journeyStages } from '../../data/journeyStages';
@@ -10,278 +10,395 @@ if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export default function JourneySection() {
-  const [activeStage, setActiveStage] = useState(0);
-  const sectionRef = useRef(null);
-  const pinContainerRef = useRef(null);
-  const cardRef = useRef(null);
-  const contentRef = useRef(null);
-  const visualRef = useRef(null);
-  const lineFillRef = useRef(null);
-  const dotRef = useRef(null);
-  const scrollTriggerInstance = useRef(null);
-  const currentStageRef = useRef(0);
+const PIN_QUERY = '(min-width: 769px) and (prefers-reduced-motion: no-preference)';
 
-  const stage = journeyStages[activeStage] || journeyStages[0];
+export default function JourneySection() {
+  const sectionRef = useRef(null);
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
+  const barRef = useRef(null);
+  const stRef = useRef(null);
+  const [active, setActive] = useState(0);
+  const [pinned, setPinned] = useState(false);
 
   useLayoutEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    const section = sectionRef.current;
+    const track = trackRef.current;
+    if (!section || !track) return undefined;
 
     const mm = gsap.matchMedia();
 
-    // ── Desktop & Tablet: Pinned ScrollTrigger with 4-stage progression ───────
-    mm.add('(min-width: 769px)', () => {
-      // 1. Initial entry reveal
-      gsap.fromTo(
-        cardRef.current,
-        { opacity: 0, y: 40 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.85,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 80%',
-            toggleActions: 'play none none none',
-          },
-        }
-      );
+    // Desktop: vertical scroll drives a horizontal card rail
+    mm.add(PIN_QUERY, () => {
+      section.classList.add("is-pinned");
+      setPinned(true);
+      const cards = gsap.utils.toArray('.jh-card', track);
+      const distance = () => Math.max(0, track.scrollWidth - viewportRef.current.clientWidth);
 
-      // 2. Pinned multi-stage progression on scroll
-      const st = ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: 'top top',
-        end: `+=${journeyStages.length * 800}`,
-        pin: pinContainerRef.current,
-        scrub: 0.4,
-        anticipatePin: 1,
-        onUpdate: (self) => {
-          const progress = self.progress;
-          const rawIdx = Math.floor(progress * journeyStages.length);
-          const nextIndex = Math.min(Math.max(rawIdx, 0), journeyStages.length - 1);
-
-          // Update line fill & dot height continuously with scroll scrub
-          if (lineFillRef.current) {
-            lineFillRef.current.style.height = `${Math.min(progress * 100, 100)}%`;
-          }
-          if (dotRef.current) {
-            dotRef.current.style.top = `${Math.min(progress * 100, 100)}%`;
-          }
-
-          // Trigger stage switch when crossing stage boundaries
-          if (currentStageRef.current !== nextIndex) {
-            currentStageRef.current = nextIndex;
-            setActiveStage(nextIndex);
-
-            // Subtle, editorial text swap animation
-            if (contentRef.current) {
-              const swapEls = contentRef.current.querySelectorAll('.jp-anim-swap');
-              gsap.fromTo(
-                swapEls,
-                { opacity: 0, y: 10 },
-                { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out', stagger: 0.03 }
-              );
-            }
-
-            // Animate tech image swap
-            if (visualRef.current) {
-              const imgEl = visualRef.current.querySelector('.jp-tech-img');
-              if (imgEl) {
-                gsap.fromTo(
-                  imgEl,
-                  { opacity: 0, scale: 0.96 },
-                  { opacity: 1, scale: 1, duration: 0.45, ease: 'power2.out' }
-                );
-              }
-            }
-          }
-        },
-      });
-
-      scrollTriggerInstance.current = st;
-
-      // 3. Subtle parallax on visual container during pin
-      gsap.to('.jp-tech-img', {
-        y: -25,
+      const rail = gsap.to(track, {
+        x: () => -distance(),
         ease: 'none',
         scrollTrigger: {
-          trigger: sectionRef.current,
+          trigger: section,
           start: 'top top',
-          end: `+=${journeyStages.length * 800}`,
-          scrub: 1,
+          end: () => `+=${distance()}`,
+          pin: true,
+          scrub: 0.8,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            if (barRef.current) barRef.current.style.transform = `scaleX(${self.progress})`;
+            // the card nearest the viewport centre is the active one
+            const mid = window.innerWidth / 2;
+            let best = 0;
+            let bestD = Infinity;
+            cards.forEach((c, i) => {
+              const r = c.getBoundingClientRect();
+              const d = Math.abs(r.left + r.width / 2 - mid);
+              if (d < bestD) { bestD = d; best = i; }
+            });
+            setActive((a) => (a === best ? a : best));
+          },
         },
       });
-    });
+      stRef.current = rail.scrollTrigger;
 
-    // ── Mobile: Natural scroll with simple reveal ─────────────────────────────
-    mm.add('(max-width: 768px)', () => {
+      // Intro: headline slides left and fades as the rail starts moving
+      gsap.to('.jh-intro-inner', {
+        xPercent: -18,
+        opacity: 0.25,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.jh-intro',
+          containerAnimation: rail,
+          start: 'left left',
+          end: 'right left',
+          scrub: true,
+        },
+      });
+
+      cards.forEach((card) => {
+        const shell = card.querySelector('.jh-card-shell');
+        const img = card.querySelector('.jh-card-img');
+        const lines = card.querySelectorAll('[data-line]');
+        const num = card.querySelector('.jh-card-num');
+
+        // Card swings in from the right edge: tilted, lowered, smaller → settled
+        gsap.fromTo(
+          shell,
+          { rotate: 6, yPercent: 8, scale: 0.88, transformOrigin: '0% 100%' },
+          {
+            rotate: 0,
+            yPercent: 0,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: card,
+              containerAnimation: rail,
+              start: 'left right',
+              end: 'left 45%',
+              scrub: true,
+            },
+          }
+        );
+
+        // Image wipes open from the bottom while the card travels in
+        gsap.fromTo(
+          card.querySelector('.jh-card-media'),
+          { clipPath: 'inset(100% 0% 0% 0% round 18px)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0% round 18px)',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: card,
+              containerAnimation: rail,
+              start: 'left 95%',
+              end: 'left 50%',
+              scrub: true,
+            },
+          }
+        );
+
+        // Image drifts inside its frame across the whole journey (parallax)
+        gsap.fromTo(
+          img,
+          { xPercent: -8 },
+          {
+            xPercent: 8,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: card,
+              containerAnimation: rail,
+              start: 'left right',
+              end: 'right left',
+              scrub: true,
+            },
+          }
+        );
+
+        // Outline number counter-drifts for depth
+        gsap.fromTo(
+          num,
+          { xPercent: 40 },
+          {
+            xPercent: -40,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: card,
+              containerAnimation: rail,
+              start: 'left right',
+              end: 'right left',
+              scrub: true,
+            },
+          }
+        );
+
+        // Text lines rise once the card has landed
+        gsap.fromTo(
+          lines,
+          { yPercent: 110, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.9,
+            ease: 'expo.out',
+            stagger: 0.07,
+            scrollTrigger: {
+              trigger: card,
+              containerAnimation: rail,
+              start: 'left 62%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      });
+
+      // End panel rises in
       gsap.fromTo(
-        cardRef.current,
-        { opacity: 0, y: 30 },
+        '.jh-end-inner',
+        { y: 60, opacity: 0 },
         {
-          opacity: 1,
           y: 0,
-          duration: 0.7,
-          ease: 'power3.out',
+          opacity: 1,
+          ease: 'none',
           scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 85%',
-            toggleActions: 'play none none none',
+            trigger: '.jh-end',
+            containerAnimation: rail,
+            start: 'left right',
+            end: 'left 60%',
+            scrub: true,
           },
         }
       );
-    });
+
+      return () => {
+        section.classList.remove("is-pinned");
+        setPinned(false);
+        stRef.current = null;
+      };
+    }, section);
 
     return () => mm.revert();
   }, []);
 
-  // Handle manual navigation clicks (syncs scroll position)
-  const handlePillarChange = (idx) => {
-    if (idx === activeStage) return;
+  // 3D tilt + glare on the card under the pointer (fine pointers only)
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    if (!track) return undefined;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
 
-    if (scrollTriggerInstance.current && window.innerWidth > 768) {
-      const st = scrollTriggerInstance.current;
-      const targetProgress = (idx + 0.15) / journeyStages.length;
-      const targetScroll = st.start + targetProgress * (st.end - st.start);
-      window.scrollTo({ top: targetScroll, behavior: 'smooth' });
+    const onMove = (e) => {
+      const tilt = e.target.closest?.('.jh-card-tilt');
+      if (!tilt) return;
+      const r = tilt.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width;
+      const ny = (e.clientY - r.top) / r.height;
+      tilt.style.setProperty('--ry', `${(nx - 0.5) * 10}deg`);
+      tilt.style.setProperty('--rx', `${(0.5 - ny) * 8}deg`);
+      tilt.style.setProperty('--gx', `${nx * 100}%`);
+      tilt.style.setProperty('--gy', `${ny * 100}%`);
+    };
+    const onOut = (e) => {
+      const tilt = e.target.closest?.('.jh-card-tilt');
+      if (!tilt || tilt.contains(e.relatedTarget)) return;
+      tilt.style.setProperty('--ry', '0deg');
+      tilt.style.setProperty('--rx', '0deg');
+    };
+    track.addEventListener('pointermove', onMove);
+    track.addEventListener('pointerout', onOut);
+    return () => {
+      track.removeEventListener('pointermove', onMove);
+      track.removeEventListener('pointerout', onOut);
+    };
+  }, []);
+
+  // Swipe mode (mobile / reduced motion): native scroll drives the HUD
+  useLayoutEffect(() => {
+    if (pinned) return undefined;
+    const vp = viewportRef.current;
+    if (!vp) return undefined;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = vp.scrollWidth - vp.clientWidth;
+      if (barRef.current) barRef.current.style.transform = `scaleX(${max > 0 ? vp.scrollLeft / max : 0})`;
+      const mid = vp.getBoundingClientRect().left + vp.clientWidth / 2;
+      let best = 0;
+      let bestD = Infinity;
+      vp.querySelectorAll('.jh-card').forEach((c, i) => {
+        const r = c.getBoundingClientRect();
+        const d = Math.abs(r.left + r.width / 2 - mid);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      setActive((a) => (a === best ? a : best));
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    vp.addEventListener('scroll', onScroll, { passive: true });
+    update();
+    return () => {
+      vp.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [pinned]);
+
+  // Jump to a pillar from the HUD dots
+  const goTo = (idx) => {
+    const card = trackRef.current?.querySelectorAll('.jh-card')[idx];
+    if (!card) return;
+    const st = stRef.current;
+    if (st) {
+      const vw = viewportRef.current.clientWidth;
+      const distance = Math.max(1, trackRef.current.scrollWidth - vw);
+      const x = Math.min(Math.max(card.offsetLeft + card.offsetWidth / 2 - vw / 2, 0), distance);
+      window.scrollTo({ top: st.start + (x / distance) * (st.end - st.start), behavior: 'smooth' });
     } else {
-      setActiveStage(idx);
-      currentStageRef.current = idx;
-      if (contentRef.current) {
-        const swapEls = contentRef.current.querySelectorAll('.jp-anim-swap');
-        gsap.fromTo(
-          swapEls,
-          { opacity: 0, y: 10 },
-          { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out', stagger: 0.03 }
-        );
-      }
+      card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
   };
 
+  const total = journeyStages.length;
+
   return (
-    <section className="jp-section" ref={sectionRef} aria-label="MurtiHub Institutional Pillars">
-      <div className="jp-pin-container" ref={pinContainerRef}>
-        <div
-          className={`jp-card-wrapper jp-theme-${stage.theme} jp-stage-${activeStage + 1}`}
-          ref={cardRef}
-        >
-          {/* Subtle background ambient radial light */}
-          <div className="jp-ambient-glow" aria-hidden="true" />
-          <div className="jp-grid-pattern" aria-hidden="true" />
+    <section
+      className={`jh-section ${pinned ? 'is-pinned' : ''}`}
+      ref={sectionRef}
+      aria-label="MurtiHub Institutional Pillars"
+    >
+      <div className="jh-bg-grid" aria-hidden="true" />
 
-          {/* ── 1. LEFT SIDEBAR ──────────────────────────────────────── */}
-          <aside className="jp-sidebar" aria-label="Section Pillar Indicator">
-            {/* Large translucent number */}
-            <div className="jp-sidebar-num" aria-hidden="true">
-              {stage.number}
+      <div className="jh-viewport" ref={viewportRef}>
+        <div className="jh-track" ref={trackRef}>
+          {/* Intro panel */}
+          <div className="jh-intro">
+            <div className="jh-intro-inner">
+              <span className="jh-eyebrow">Our Pillars</span>
+              <h2 className="jh-intro-title">
+                Four Pillars.
+                <br />
+                <em>One Promise.</em>
+              </h2>
+              <p className="jh-intro-copy">
+                The principles behind every system we build: from the people we partner with to the
+                impact that outlasts the code.
+              </p>
+              <span className="jh-intro-hint" aria-hidden="true">
+                <span className="jh-hint-line" />
+                {pinned ? 'Scroll to explore' : 'Swipe to explore'}
+              </span>
             </div>
+          </div>
 
-            {/* Thin vertical line with blue indicator dot */}
-            <div className="jp-sidebar-axis">
-              <div className="jp-sidebar-line-track">
-                <div
-                  className="jp-sidebar-line-fill"
-                  ref={lineFillRef}
-                  style={{ height: `${((activeStage + 1) / journeyStages.length) * 100}%` }}
-                />
-                <span
-                  className="jp-sidebar-dot"
-                  ref={dotRef}
-                  style={{ top: `${((activeStage + 0.5) / journeyStages.length) * 100}%` }}
-                  aria-hidden="true"
-                />
+          {/* Pillar cards */}
+          {journeyStages.map((st, idx) => (
+            <article
+              key={st.number}
+              className={`jh-card ${idx === active ? 'is-active' : ''}`}
+              aria-label={`${st.number} ${st.title}`}
+            >
+              <div className="jh-card-shell">
+                <div className="jh-card-tilt">
+                  <div className="jh-card-media">
+                    <img
+                      src={st.image}
+                      alt=""
+                      className="jh-card-img"
+                      loading={idx < 2 ? 'eager' : 'lazy'}
+                      decoding="async"
+                    />
+                    <span className="jh-card-shade" aria-hidden="true" />
+                    <span className="jh-card-chip">
+                      <i aria-hidden="true" /> Pillar {st.number}
+                    </span>
+                    <span className="jh-card-num" aria-hidden="true">{st.number}</span>
+                  </div>
+
+                  <div className="jh-card-body">
+                    <div className="jh-mask"><span className="jh-card-focus" data-line>{st.focus}</span></div>
+                    <div className="jh-mask jh-mask-title"><h3 className="jh-card-title" data-line>{st.title}</h3></div>
+                    <div className="jh-mask"><span className="jh-card-sub" data-line>{st.subtitle}</span></div>
+                    <div className="jh-mask"><p className="jh-card-desc" data-line>{st.description}</p></div>
+                    <div className="jh-mask jh-mask-quote">
+                      <span className="jh-card-quote" data-line>“{st.accentPhrase}”</span>
+                    </div>
+                  </div>
+
+                  <span className="jh-card-glare" aria-hidden="true" />
+                </div>
               </div>
-            </div>
+            </article>
+          ))}
 
-            {/* Bottom vertical label */}
-            <div className="jp-sidebar-tag" aria-hidden="true">
-              <span>Our Pillars</span>
-            </div>
-          </aside>
-
-          {/* ── 2. MAIN EDITORIAL CONTENT ────────────────────────────── */}
-          <div className="jp-main-content" ref={contentRef}>
-            {/* Mobile-only compact pill badge */}
-            <div className="jp-mobile-pillar-badge" aria-hidden="true">
-              <span className="jp-mb-num">{stage.number}</span>
-              <span className="jp-mb-slash">/</span>
-              <span className="jp-mb-label">Our Pillars</span>
-            </div>
-
-            {/* Eyebrow in electric blue */}
-            <p className="jp-focus-tag jp-anim-swap">{stage.focus}</p>
-
-            {/* Main Display Heading */}
-            <h2 className="jp-heading jp-anim-swap">{stage.title}</h2>
-
-            {/* Italic Serif Subtitle */}
-            <h3 className="jp-subtitle jp-anim-swap">{stage.subtitle}</h3>
-
-            {/* Editorial Paragraph */}
-            <p className="jp-description jp-anim-swap">{stage.description}</p>
-
-            {/* Subtle Quote Panel */}
-            <blockquote className="jp-quote-panel jp-anim-swap">
-              <span className="jp-quote-mark" aria-hidden="true">“</span>
-              <p className="jp-quote-text">{stage.accentPhrase}</p>
-            </blockquote>
-
-            {/* Premium Pill-Shaped Navy CTA */}
-            <div className="jp-actions">
-              <Link to="/about" className="jp-cta-btn">
+          {/* End panel */}
+          <div className="jh-end">
+            <div className="jh-end-inner">
+              <span className="jh-end-kicker">Building a</span>
+              <p className="jh-end-title">
+                More Human <em>Tomorrow.</em>
+              </p>
+              <Link to="/about" className="jh-end-cta">
                 <span>Read Institutional Philosophy</span>
-                <ArrowRight size={15} className="jp-cta-arrow" aria-hidden="true" />
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
           </div>
-
-          {/* ── 3. RIGHT ARCHITECTURAL VISUAL AREA ───────────────────── */}
-          <div className="jp-visual-area" ref={visualRef}>
-            {/* Upper-right vertical navigation */}
-            <nav className="jp-pillar-nav" aria-label="Pillars Navigation">
-              {journeyStages.map((st, idx) => {
-                const isActive = idx === activeStage;
-                return (
-                  <button
-                    key={st.number}
-                    type="button"
-                    className={`jp-pillar-nav-item ${isActive ? 'is-active' : ''}`}
-                    onClick={() => handlePillarChange(idx)}
-                    aria-current={isActive ? 'true' : undefined}
-                  >
-                    <span className="jp-nav-dot" aria-hidden="true" />
-                    <span className="jp-nav-label">{st.title}</span>
-                  </button>
-                );
-              })}
-            </nav>
-
-            {/* Transparent 3D Tech Architectural Visual (Generated via Gemini) */}
-            <div className="jp-arch-container" aria-hidden="true">
-              <img
-                src={stage.image}
-                alt={`${stage.title} Architectural Infrastructure`}
-                className="jp-tech-img"
-                loading="eager"
-              />
-
-              {/* Holographic schematic overlay markings */}
-              <div className="jp-tech-overlay">
-                <span className="jp-coord-tag">SEC.ARCH // 0{activeStage + 1}</span>
-                <span className="jp-diag-line" />
-              </div>
-            </div>
-
-            {/* Bottom-right tagline */}
-            <div className="jp-bottom-tagline" aria-hidden="true">
-              <span>Building A</span>
-              <span>More Human</span>
-              <span>Tomorrow</span>
-            </div>
-          </div>
         </div>
+      </div>
+
+      {/* HUD: counter, dots, progress */}
+      <div className="jh-hud">
+        <div className="jh-counter" aria-live="polite">
+          <span className="jh-counter-cur">
+            <span className="jh-odo" style={{ transform: `translateY(-${active}em)` }}>
+              {journeyStages.map((st) => (
+                <span key={st.number}>{st.number}</span>
+              ))}
+            </span>
+          </span>
+          <span className="jh-counter-sep">/</span>
+          <span className="jh-counter-total">{String(total).padStart(2, '0')}</span>
+          <span className="jh-counter-name">{journeyStages[active]?.title}</span>
+        </div>
+
+        <div className="jh-progress" aria-hidden="true">
+          <span className="jh-progress-fill" ref={barRef} />
+        </div>
+
+        <nav className="jh-dots" aria-label="Pillars">
+          {journeyStages.map((st, idx) => (
+            <button
+              key={st.number}
+              type="button"
+              className={`jh-dot ${idx === active ? 'is-active' : ''}`}
+              onClick={() => goTo(idx)}
+              aria-label={`Go to ${st.title}`}
+              aria-current={idx === active ? 'true' : undefined}
+            >
+              <span>{st.title}</span>
+              <ArrowUpRight size={12} aria-hidden="true" />
+            </button>
+          ))}
+        </nav>
       </div>
     </section>
   );

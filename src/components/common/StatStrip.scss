@@ -2,127 +2,97 @@
 @use '../../styles/mixins' as *;
 
 .stat-strip-section {
-  padding: clamp(3rem, 6vw, 5.5rem) 0;
-  border-top: 1px solid $color-border-subtle;
-  border-bottom: 1px solid $color-border-subtle;
-  background-color: $color-bg;
+  position: relative;
+  padding: clamp(3.5rem, 6vw, 5.5rem) 0;
+  background: var(--mh-bg);
 
-  &.theme-surface {
-    background-color: $color-surface;
-  }
-
-  &.theme-dark {
-    background-color: $color-primary;
-    border-color: rgba(255, 255, 255, 0.1);
-
-    .stat-number,
-    .stat-suffix {
-      color: #ffffff;
-    }
-
-    .stat-label {
-      color: #93c5fd;
-    }
-
-    .stat-desc {
-      color: rgba(255, 255, 255, 0.65);
-    }
-
-    .stat-separator {
-      background-color: rgba(255, 255, 255, 0.15);
-    }
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--mh-border-strong), transparent);
   }
 }
 
 .stat-strip-container {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: clamp(1.75rem, 4vw, 2.5rem) clamp(1rem, 3vw, 1.75rem);
-
-  @include respond-to(lg) {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0;
-  }
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
 }
 
 .stat-item {
-  position: relative;
+  @include card;
+  @include card-hover;
   display: flex;
   flex-direction: column;
-  padding: 0 1.5rem;
+  gap: 1rem;
+  padding: 1.75rem 1.6rem 1.6rem;
+  overflow: hidden;
 
-  @include respond-below(lg) {
-    padding: 0.5rem 0.25rem;
-    border-bottom: none;
+  &::after {
+    content: '';
+    position: absolute;
+    left: 1.6rem;
+    right: 1.6rem;
+    top: 0;
+    height: 2px;
+    background: var(--mh-gradient-accent);
+    transform: scaleX(0.2);
+    transform-origin: left;
+    transition: transform 0.6s $ease-out-editorial;
   }
 
-  @include respond-to(lg) {
-    &:first-child {
-      padding-left: 0;
-    }
-    &:last-child {
-      padding-right: 0;
-    }
-  }
-
-  .stat-figure {
-    display: flex;
-    align-items: baseline;
-    gap: 0.15rem;
-    margin-bottom: 0.75rem;
-
-    .stat-number {
-      font-family: $font-serif;
-      font-size: clamp(2.35rem, 5.5vw, 4.25rem);
-      font-weight: 400;
-      color: $color-primary;
-      line-height: 1;
-      letter-spacing: -0.03em;
-    }
-
-    .stat-suffix {
-      font-family: $font-serif;
-      font-size: clamp(1.65rem, 3.8vw, 2.75rem);
-      font-weight: 400;
-      color: $color-accent;
-      line-height: 1;
-    }
-  }
-
-  .stat-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-
-    .stat-label {
-      font-family: $font-sans;
-      font-size: clamp(0.72rem, 1.8vw, $font-size-xs);
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: capitalize;
-      color: $color-secondary;
-    }
-
-    .stat-desc {
-      font-family: $font-sans;
-      font-size: clamp(0.78rem, 1.8vw, $font-size-sm);
-      line-height: 1.45;
-      color: $color-text-secondary;
-    }
-  }
-
-  .stat-separator {
-    display: none;
-
-    @include respond-to(lg) {
-      display: block;
-      position: absolute;
-      top: 10%;
-      right: 0;
-      height: 80%;
-      width: 1px;
-      background-color: $color-border-subtle;
-    }
+  &:hover::after {
+    transform: scaleX(1);
   }
 }
 
+.stat-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 0.15rem;
+  line-height: 1;
+}
+
+.stat-number {
+  font-family: $font-display;
+  font-size: clamp(2.6rem, 4vw, 3.4rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--mh-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-suffix {
+  font-family: $font-display;
+  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+  font-weight: 600;
+  @include gradient-text;
+}
+
+.stat-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.stat-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--mh-accent-ink);
+}
+
+.stat-desc {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--mh-muted);
+}
+
+.stat-separator {
+  display: none;
+}

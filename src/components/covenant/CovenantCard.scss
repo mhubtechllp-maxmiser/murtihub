@@ -2,109 +2,94 @@
 @use '../../styles/mixins' as *;
 
 .covenant-principle-card {
-  background-color: #ffffff;
-  border: 1px solid $color-border-subtle;
-  border-radius: $radius-xs;
-  padding: clamp(2rem, 3.5vw, 3rem);
-  position: relative;
-  transition: all $transition-base;
+  @include card($radius-xl);
+  @include card-hover;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
+  padding: clamp(1.6rem, 3vw, 2.4rem);
 
-  &:hover {
-    border-color: $color-accent;
-    transform: translateY(-3px);
-    box-shadow: 0 16px 40px rgba(10, 31, 68, 0.06);
-
-    .card-accent-bar {
-      width: 100%;
-      background-color: $color-accent;
-    }
-
-    .principle-number {
-      color: $color-accent;
-    }
-  }
-
-  .card-numeric-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 1.5rem;
-
-    .principle-number {
-      font-family: $font-serif;
-      font-size: clamp(2.5rem, 4vw, 3.5rem);
-      line-height: 1;
-      font-weight: 400;
-      color: rgba(10, 31, 68, 0.25);
-      letter-spacing: -0.04em;
-      transition: color $transition-base;
-    }
-
-    .principle-tier-tag {
-      font-family: $font-sans;
-      font-size: $font-size-2xs;
-      letter-spacing: 0.04em;
-      text-transform: capitalize;
-      color: $color-secondary;
-      font-weight: 600;
-    }
-  }
-
-  .principle-name {
-    font-family: $font-sans;
-    font-size: clamp(1.4rem, 2.2vw, 1.85rem);
-    font-weight: 700;
-    color: $color-primary;
-    letter-spacing: -0.01em;
-    line-height: 1.15;
-    margin-bottom: 0.75rem;
-    text-transform: capitalize;
-  }
-
-  .principle-summary {
-    font-family: $font-serif;
-    font-size: 1.0625rem;
-    font-style: italic;
-    color: $color-secondary;
-    margin-bottom: 1.75rem;
-    line-height: $lh-normal;
-  }
-
-  .principle-details-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    margin-top: auto;
-    padding-top: 1.5rem;
-    border-top: 1px solid rgba(18, 58, 114, 0.08);
-
-    .principle-detail-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-      font-family: $font-serif;
-      font-size: $font-size-sm;
-      line-height: $lh-normal;
-      color: $color-text-secondary;
-
-      .detail-check-icon {
-        color: $color-accent;
-        flex-shrink: 0;
-        margin-top: 0.15rem;
-      }
-    }
-  }
-
-  .card-accent-bar {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 48px;
-    height: 2px;
-    background-color: transparent;
-    transition: width $transition-slow, background-color $transition-slow;
+  &:hover .card-accent-bar {
+    transform: scaleX(1);
   }
 }
 
+.card-numeric-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.principle-number {
+  font-family: $font-display;
+  font-size: 3.6rem;
+  font-weight: 600;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--mh-accent);
+}
+
+.principle-tier-tag {
+  padding: 0.3rem 0.75rem;
+  border-radius: $radius-pill;
+  background: var(--mh-accent-soft);
+  @include technical-label;
+  font-size: 0.66rem;
+  color: var(--mh-accent-ink);
+}
+
+.principle-name {
+  font-family: $font-display;
+  font-size: clamp(1.45rem, 2.2vw, 1.8rem);
+  font-weight: 600;
+  color: var(--mh-ink);
+  margin-bottom: 0.75rem;
+}
+
+.principle-summary {
+  font-size: 0.97rem;
+  line-height: 1.7;
+  color: var(--mh-text);
+  margin-bottom: 1.5rem;
+}
+
+.principle-details-list {
+  list-style: none;
+  display: grid;
+  gap: 0.7rem;
+  margin-top: auto;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--mh-border);
+}
+
+.principle-detail-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--mh-muted);
+
+  .detail-check-icon {
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+    padding: 2px;
+    border-radius: 50%;
+    background: var(--mh-accent-soft);
+    color: var(--mh-accent-ink);
+  }
+}
+
+.card-accent-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--mh-gradient-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s $ease-out-editorial;
+}

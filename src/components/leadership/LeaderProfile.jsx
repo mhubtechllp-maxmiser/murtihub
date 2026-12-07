@@ -3,14 +3,13 @@ import './LeaderProfile.scss';
 
 export default function LeaderProfile({ leader, index = 0 }) {
   if (!leader) return null;
-  // Alternating: 1st card light, 2nd card dark
-  const isDark = index % 2 === 1;
+  const isReversed = index % 2 === 1;
 
   const bioList = Array.isArray(leader.bio) ? leader.bio : [leader.bio || ''];
   const quoteText = leader.quotes?.leadership || leader.quotes?.about || 'Engineering systems with institutional integrity.';
 
   return (
-    <article className={`leader-profile-card ${isDark ? 'is-dark-variant' : 'is-light-variant'}`}>
+    <article className={`leader-profile-card mh-spot ${isReversed ? 'is-reversed' : ''}`} data-reveal>
       <div className="leader-profile-grid">
         {/* Executive Portrait */}
         <div className="leader-media-column">
@@ -22,6 +21,7 @@ export default function LeaderProfile({ leader, index = 0 }) {
               loading="lazy"
             />
             <div className="leader-frame-overlay" />
+            <span className="leader-frame-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
           </div>
           <div className="leader-designation-badge">
             <span className="badge-tag">Executive Leadership</span>

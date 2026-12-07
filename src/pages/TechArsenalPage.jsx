@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { cmsService } from '../services/cmsService';
 import TechModuleGrid from '../components/tech/TechModuleGrid';
 import CTASection from '../components/common/CTASection';
+import PageHero, { splitHeadline } from '../components/common/PageHero';
 import './TechArsenalPage.scss';
 
 export default function TechArsenalPage() {
@@ -13,20 +14,20 @@ export default function TechArsenalPage() {
   }, []);
 
   const { heading, subheading, description } = arsenalData || {};
+  const headline = splitHeadline(subheading || 'Engineering Arsenal');
 
   return (
     <div className="tech-arsenal-page-root">
-      {/* Header Banner */}
-      <section className="page-header-banner">
-        <div className="container">
-          <span className="banner-eyebrow">{heading}</span>
-          <h1 className="banner-title text-display">{subheading}</h1>
-          <p className="banner-desc lead-paragraph">{description}</p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow={heading || 'Tech Arsenal'}
+        crumb="Tech Arsenal"
+        title={headline.title}
+        accent={headline.accent}
+        description={description}
+      />
 
       {/* High-Density Technical Modules */}
-      <section className="section section-light tech-modules-section">
+      <section className="section section-light section-grid tech-modules-section">
         <div className="container">
           <TechModuleGrid />
         </div>

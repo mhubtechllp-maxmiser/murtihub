@@ -7,81 +7,52 @@
   left: 0;
   right: 0;
   z-index: 1000;
-  transition: background-color $transition-normal, border-color $transition-normal, box-shadow $transition-normal, padding $transition-normal;
   padding: 1.25rem 0;
   border-bottom: 1px solid transparent;
+  transition:
+    background-color $transition-normal,
+    border-color $transition-normal,
+    box-shadow $transition-normal,
+    padding $transition-normal;
 
-  // Scrolled or inner pages: #F8FAFF surface with subtle blue border and shadow
-  // Scrolled or inner pages: Glassy dark color with crisp white fonts
-  &.is-scrolled,
-  &.navbar-always-solid {
-    background: rgba(5, 14, 36, 0.75);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.35);
-    padding: 0.85rem 0;
-
-    
-    .brand-name {
-      color: #ffffff;
-    }
-
-    .brand-sub {
-      color: rgba(255, 255, 255, 0.75);
-    }
-
-    .nav-link {
-      color: rgba(255, 255, 255, 0.9);
-
-      &:hover,
-      &.is-active {
-        color: #ffffff;
-
-        &::after {
-          background-color: $color-accent;
-        }
-      }
-    }
-
-    .mobile-toggle {
-      color: #ffffff;
-    }
+  .brand-name,
+  .nav-link:hover,
+  .nav-link.is-active,
+  .mobile-toggle {
+    color: var(--mh-ink);
   }
 
-  // Over initial transparent hero:
+  .brand-sub {
+    color: var(--mh-muted);
+  }
+
+  .brand-divider {
+    background: var(--mh-border-strong) !important;
+  }
+
+  .nav-link {
+    color: var(--mh-text);
+  }
+
+  &.is-scrolled,
+  &.navbar-always-solid {
+    background: var(--mh-nav-bg);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    border-bottom-color: var(--mh-border);
+    box-shadow: var(--mh-shadow-md);
+    padding: 0.8rem 0;
+  }
+
   &:not(.is-scrolled):not(.navbar-always-solid) {
     background-color: transparent;
-
-    .brand-name {
-      color: $color-white;
-    }
-
-    .brand-sub {
-      color: rgba(255, 255, 255, 0.7);
-    }
-
-    .nav-link {
-      color: rgba(255, 255, 255, 0.9);
-
-      &:hover,
-      &.is-active {
-        color: $color-white;
-
-        &::after {
-          background-color: $color-accent;
-        }
-      }
-    }
-
-    .mobile-toggle {
-      color: $color-white;
-    }
   }
 }
 
 .navbar-container {
-  @include container;
+  @include container(1760px);
+  padding-left: clamp(1rem, 4.6vw, 5.5rem);
+  padding-right: clamp(1rem, 3.6vw, 4.25rem);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -94,8 +65,8 @@
   text-decoration: none;
 
   .brand-emblem-wrap {
-    width: 44px;
-    height: 44px;
+    width: 46px;
+    height: 48px;
     background: transparent !important;
     border: none !important;
     border-radius: 0 !important;
@@ -121,22 +92,52 @@
     flex-direction: column;
   }
 
+  .brand-divider {
+    width: 1px;
+    height: 44px;
+    margin: 0 0.15rem;
+    background: rgba(255, 255, 255, 0.32);
+    flex-shrink: 0;
+  }
+
   .brand-name {
-    font-family: $font-sans;
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    line-height: 1.1;
+    font-family: $font-brand-serif;
+    font-size: 1.7rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
     transition: color $transition-fast;
   }
 
   .brand-sub {
-    font-family: $font-sans;
-    font-size: 0.625rem;
-    letter-spacing: 0.04em;
-    text-transform: capitalize;
-    line-height: 1.2;
+    font-family: $font-brand-serif;
+    font-size: 1.2rem;
+    font-weight: 400;
+    letter-spacing: 0.005em;
+    text-transform: none;
+    line-height: 1.15;
     transition: color $transition-fast;
+  }
+
+  @media (max-width: 479px) {
+    gap: 0.6rem;
+
+    .brand-emblem-wrap {
+      width: 38px;
+      height: 40px;
+    }
+
+    .brand-divider {
+      height: 36px;
+    }
+
+    .brand-name {
+      font-size: 1.4rem;
+    }
+
+    .brand-sub {
+      font-size: 1rem;
+    }
   }
 }
 
@@ -150,7 +151,7 @@
   .nav-list {
     display: flex;
     align-items: center;
-    gap: 2rem;
+    gap: clamp(2rem, 4.1vw, 4.75rem);
   }
 
   .nav-item {
@@ -159,42 +160,104 @@
 }
 
 .nav-link {
-  font-family: $font-sans;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  text-transform: capitalize;
+  font-family: $font-ui;
+  font-size: clamp(1rem, 1.05vw, 1.15rem);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-transform: none;
   padding: 0.5rem 0;
   position: relative;
   transition: color $transition-fast;
 
+  // Active-page indicator: a short bar that extends just past the label.
   &::after {
     content: '';
     position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 0;
-    height: 1px;
-    background-color: $color-accent;
-    transition: width $transition-fast;
+    bottom: -0.75rem;
+    left: -0.5rem;
+    right: -0.5rem;
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--mh-accent);
+    box-shadow: 0 0 10px var(--mh-glow);
+    transform: scaleX(0);
+    transform-origin: center;
+    opacity: 0;
+    transition: transform 0.35s $ease-out-editorial, opacity 0.35s $ease-out-editorial;
   }
 
-  &:hover::after,
+  &:hover::after {
+    transform: scaleX(0.45);
+    opacity: 0.6;
+  }
+
   &.is-active::after {
-    width: 100%;
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mh-accent);
+    outline-offset: 4px;
+    border-radius: 2px;
   }
 }
 
 .navbar-actions {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1rem;
+
+  @include respond-to(xl) {
+    gap: 1.25rem;
+  }
 
   .nav-cta {
     display: none;
+    align-items: center;
+    gap: 0.85rem;
+    height: 3.6rem;
+    padding: 0 1.9rem;
+    border-radius: 999px;
+    background: var(--mh-gradient-accent);
+    color: #fff;
+    font-family: $font-ui;
+    font-size: 1.1rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow:
+      0 0 0 1px rgba(120, 170, 255, 0.35) inset,
+      0 8px 26px var(--mh-glow);
+    transition: box-shadow $transition-fast, background $transition-fast;
+
+    .nav-cta-arrow {
+      transition: transform $transition-fast;
+    }
+
+    &:hover {
+      box-shadow:
+        0 0 0 1px rgba(150, 190, 255, 0.5) inset,
+        0 10px 32px var(--mh-glow);
+
+      .nav-cta-arrow {
+        transform: translateX(3px);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--mh-accent);
+      outline-offset: 3px;
+    }
 
     @include respond-to(sm) {
       display: inline-flex;
+    }
+
+    @media (max-width: 1279px) {
+      height: 3rem;
+      padding: 0 1.4rem;
+      font-size: 1rem;
     }
   }
 }

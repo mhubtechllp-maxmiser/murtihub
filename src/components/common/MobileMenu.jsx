@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { X, ArrowRight, ShieldCheck, Mail } from 'lucide-react';
+import { X, ArrowRight, Mail } from 'lucide-react';
 import { cmsService } from '../../services/cmsService';
+import ThemeToggle from './ThemeToggle';
 import './MobileMenu.scss';
 
 export default function MobileMenu({ isOpen, onClose, navigation }) {
@@ -33,7 +34,7 @@ export default function MobileMenu({ isOpen, onClose, navigation }) {
           <Link to="/" onClick={onClose} className="mobile-brand">
             <div className="mobile-emblem-wrap">
               <img
-                src="/images/MHLOGO.png"
+                src="/images/mh-emblem-sm.webp"
                 alt="MurtiHub Logo"
                 className="mobile-emblem"
               />
@@ -73,9 +74,9 @@ export default function MobileMenu({ isOpen, onClose, navigation }) {
         </nav>
 
         <div className="mobile-menu-footer">
-          <div className="mobile-sla">
-            <ShieldCheck size={16} className="text-accent" />
-            <span>99.99% Availability SLA Benchmark</span>
+          <div className="mobile-theme-row">
+            <span>Appearance</span>
+            <ThemeToggle />
           </div>
 
           <Link

@@ -16,6 +16,7 @@ const ROUTE_META = {
   '/leadership': { title: `Leadership | ${SITE_NAME}`, description: 'The leadership team of MurtiHub Technologies.' },
   '/company': { title: `Company Information | ${SITE_NAME}`, description: 'Registration, tax and statutory details of MurtiHub Technologies.' },
   '/compliance': { title: `Certifications & Compliance | ${SITE_NAME}`, description: 'Certifications, registrations and compliance policies of MurtiHub Technologies.' },
+  '/partners': { title: `Partners & Products | ${SITE_NAME}`, description: 'MurtiHub Technologies partners, including MakeOnward, and products such as Laxaya AI.' },
   '/contact': { title: `Contact | ${SITE_NAME}`, description: 'Contact MurtiHub Technologies for projects, partnerships and procurement enquiries.' },
 };
 

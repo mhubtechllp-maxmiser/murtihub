@@ -12,7 +12,7 @@ export default function SectionHeading({
   className = ''
 }) {
   return (
-    <div className={`section-heading align-${alignment} theme-${theme} ${className}`}>
+    <div className={`section-heading align-${alignment} theme-${theme} ${className}`} data-reveal>
       {eyebrow && (
         <div className="section-eyebrow">
           <span className="eyebrow-dash"></span>

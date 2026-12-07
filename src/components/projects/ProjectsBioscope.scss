@@ -1,0 +1,233 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// ==========================================================================
+// PROJECTS — "bioscope" hero. Always cinematic-dark in both themes.
+// ==========================================================================
+
+.bio-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(6.5rem, 12vh, 8rem) 0 clamp(2.5rem, 5vw, 4rem);
+  background:
+    radial-gradient(60% 50% at 50% 42%, rgba(13, 85, 245, 0.16), transparent 70%),
+    linear-gradient(180deg, #050a18 0%, #02050d 100%);
+  color: #e9eefb;
+}
+
+// film grain + projector vignette
+.bio-grain {
+  position: absolute;
+  inset: -50%;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: bioGrain 0.9s steps(4) infinite;
+}
+
+@keyframes bioGrain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-1%, 3%); }
+  100% { transform: translate(3%, -1%); }
+}
+
+.bio-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(20, 70, 220, 0.28), transparent 9%, transparent 91%, rgba(20, 70, 220, 0.28)),
+    radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.75) 100%);
+}
+
+.bio-top,
+.bio-title {
+  position: relative;
+  z-index: 4;
+}
+
+.bio-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: rgba(220, 230, 255, 0.55);
+
+  a {
+    color: inherit;
+    transition: color $transition-fast;
+
+    &:hover {
+      color: #fff;
+    }
+  }
+
+  span[aria-current] {
+    color: #fff;
+  }
+}
+
+// ── Title ──────────────────────────────────────────────────────────────────
+.bio-title {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: 0.28em;
+  margin: clamp(1rem, 3vh, 2rem) auto 0;
+  padding: 0 1rem;
+  font-family: $font-sans;
+  font-size: clamp(2.6rem, 7.2vw, 7.2rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.bio-title-line {
+  background: linear-gradient(180deg, #ffffff 0%, #cfd6e6 45%, #7d8699 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 30px rgba(0, 0, 0, 0.6));
+  animation: bioTitleIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.bio-title-accent {
+  background: linear-gradient(180deg, #9cc2ff 0%, #3a82ff 55%, #1446c8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation-delay: 0.12s;
+}
+
+@keyframes bioTitleIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em) scaleY(1.2);
+    filter: blur(10px);
+  }
+}
+
+// ── Reel ───────────────────────────────────────────────────────────────────
+.bio-stage {
+  --fw: clamp(150px, 15vw, 232px);
+  --fh: calc(var(--fw) * 0.8);
+
+  position: relative;
+  z-index: 1;
+  height: calc(var(--fh) + 4rem);
+  margin-top: clamp(0.25rem, 1.2vw, 1rem);
+  perspective: 1100px;
+  perspective-origin: 50% 50%;
+  animation: bioReelIn 1.6s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @media (max-width: 767px) {
+    --fw: clamp(120px, 36vw, 170px);
+    margin-top: 1rem;
+  }
+}
+
+@keyframes bioReelIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+    filter: blur(6px);
+  }
+}
+
+.bio-reel {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.bio-frame {
+  --shade: 0;
+
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--fw);
+  height: var(--fh);
+  margin: calc(var(--fh) / -2) 0 0 calc(var(--fw) / -2);
+  padding: 5px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(120, 170, 255, 0.35), rgba(255, 255, 255, 0.06) 40%, rgba(58, 130, 255, 0.25));
+  box-shadow:
+    0 30px 60px -28px rgba(0, 0, 0, 0.95),
+    0 0 40px -14px rgba(58, 130, 255, 0.55);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.bio-shot {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 15px;
+  background: #0b1224;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    user-select: none;
+  }
+
+  // soft top sheen, bottom fade for the caption, darker towards the reel's edges
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 28%),
+      linear-gradient(0deg, rgba(3, 8, 22, 0.88) 0%, transparent 42%),
+      rgba(2, 5, 13, calc(var(--shade) * 0.6));
+  }
+}
+
+.bio-cap {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #3a82ff;
+    box-shadow: 0 0 8px #3a82ff;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bio-grain,
+  .bio-title-line,
+  .bio-stage {
+    animation: none !important;
+  }
+}

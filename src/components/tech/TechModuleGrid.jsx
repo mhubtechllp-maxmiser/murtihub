@@ -3,9 +3,9 @@ import { Cpu, Database, Check } from 'lucide-react';
 import { techArsenalData } from '../../data/techArsenalData';
 import './TechModuleGrid.scss';
 
-function ModuleCard({ mod }) {
+function ModuleCard({ mod, index }) {
   return (
-    <div className="tech-module-card">
+    <div className="tech-module-card mh-spot" data-reveal={index % 3}>
       <div className="module-top">
         <span className="module-category">{mod.category}</span>
         <span className="module-status-tag">{mod.status}</span>
@@ -15,11 +15,11 @@ function ModuleCard({ mod }) {
       <p className="module-role">{mod.role}</p>
 
       <div className="module-strengths">
-        <span className="strengths-label">Architectural Benchmarks:</span>
+        <span className="strengths-label">Architectural Benchmarks</span>
         <ul className="strengths-list">
           {mod.strengths.map((str, idx) => (
             <li key={idx} className="strength-item">
-              <Check size={13} className="text-accent" />
+              <Check size={13} />
               <span>{str}</span>
             </li>
           ))}
@@ -38,7 +38,7 @@ export default function TechModuleGrid() {
     <div className="tech-tiers-stack">
       {/* Application Tier */}
       <div className="tech-tier-section">
-        <div className="tier-header">
+        <div className="tier-header" data-reveal>
           <div className="tier-icon-wrap">
             <Cpu size={22} />
           </div>
@@ -50,17 +50,17 @@ export default function TechModuleGrid() {
         </div>
 
         <div className="modules-grid">
-          {applicationTier.modules.map((mod) => (
-            <ModuleCard key={mod.name} mod={mod} />
+          {applicationTier.modules.map((mod, i) => (
+            <ModuleCard key={mod.name} mod={mod} index={i} />
           ))}
         </div>
       </div>
 
-      <div className="hairline my-tier-divider"></div>
+      <div className="tier-divider" aria-hidden="true"></div>
 
       {/* Persistence Tier */}
       <div className="tech-tier-section">
-        <div className="tier-header">
+        <div className="tier-header" data-reveal>
           <div className="tier-icon-wrap">
             <Database size={22} />
           </div>
@@ -72,8 +72,8 @@ export default function TechModuleGrid() {
         </div>
 
         <div className="modules-grid">
-          {persistenceTier.modules.map((mod) => (
-            <ModuleCard key={mod.name} mod={mod} />
+          {persistenceTier.modules.map((mod, i) => (
+            <ModuleCard key={mod.name} mod={mod} index={i} />
           ))}
         </div>
       </div>

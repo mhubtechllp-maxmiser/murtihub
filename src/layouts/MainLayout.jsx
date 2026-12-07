@@ -1,8 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
 import SeoManager from '../components/common/SeoManager';
+import { useSiteEffects } from '../hooks/useSiteEffects';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -19,8 +20,11 @@ function ScrollToTop() {
 }
 
 export default function MainLayout() {
+  const wrapperRef = useRef(null);
+  useSiteEffects(wrapperRef);
+
   return (
-    <div className="site-wrapper">
+    <div className="site-wrapper" ref={wrapperRef}>
       <ScrollToTop />
       <SeoManager />
       <Navbar />

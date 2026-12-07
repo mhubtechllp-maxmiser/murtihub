@@ -1,9 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, AlertCircle, RefreshCw } from 'lucide-react';
 import { cmsService } from '../services/cmsService';
 import CTASection from '../components/common/CTASection';
+import ServicesHero, { iconFor } from '../components/services/ServicesHero';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './ServicesPage.scss';
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 export default function ServicesPage() {
   const [services, setServices] = useState(cmsService.getServices());
@@ -21,6 +28,96 @@ export default function ServicesPage() {
     };
   }, []);
 
+  // Scroll-spy for the sticky service index
+  const [activeIdx, setActiveIdx] = useState(0);
+  const entryRefs = useRef([]);
+  useEffect(() => {
+    const els = entryRefs.current.filter(Boolean);
+    if (!els.length || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActiveIdx(Number(e.target.dataset.idx));
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [services]);
+
+  const scrollToService = (idx) => {
+    const el = entryRefs.current[idx];
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - 110;
+    window.scrollTo({ top, behavior: 'smooth' });
+  };
+
+  const indexRef = useRef(null);
+  const streamRef = useRef(null);
+  const serviceCount = Array.isArray(services) ? services.length : 0;
+
+  // Card entrance, parallax layers and index progress
+  useLayoutEffect(() => {
+    const stream = streamRef.current;
+    if (!stream || !serviceCount) return undefined;
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      { desktop: '(min-width: 768px)', motion: '(prefers-reduced-motion: no-preference)' },
+      ({ conditions }) => {
+        if (!conditions.motion) return;
+        const depth = conditions.desktop ? 1 : 0.5;
+
+        // index rail fills as you read through the stream
+        if (indexRef.current) {
+          ScrollTrigger.create({
+            trigger: stream,
+            start: 'top 60%',
+            end: 'bottom 60%',
+            onUpdate: (self) => indexRef.current?.style.setProperty('--p', self.progress.toFixed(3)),
+          });
+        }
+
+        gsap.utils.toArray('.service-editorial-entry', stream).forEach((card) => {
+          const q = gsap.utils.selector(card);
+
+          // 1. entrance: the card tilts up out of the page as it scrolls in
+          gsap
+            .timeline({
+              scrollTrigger: { trigger: card, start: 'top 95%', end: 'top 50%', scrub: 0.9 },
+            })
+            .fromTo(
+              card,
+              { y: 140 * depth, rotateX: 16 * depth, scale: 0.92, opacity: 0, transformPerspective: 1400, transformOrigin: '50% 0%' },
+              { y: 0, rotateX: 0, scale: 1, opacity: 1, ease: 'power2.out', duration: 1 },
+              0
+            )
+            .fromTo(q('.entry-badge, .entry-tag-text'), { y: 24, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.05, duration: 0.5 }, 0.3)
+            .fromTo(q('.entry-left > *'), { y: 40, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, duration: 0.6 }, 0.35)
+            .fromTo(q('.capabilities-box'), { x: 60 * depth, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7 }, 0.4)
+            .fromTo(q('.capability-item'), { x: 30, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.06, duration: 0.4 }, 0.55);
+
+          // 2. parallax: background layers drift at different speeds
+          const drift = { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true };
+          gsap.fromTo(q('.entry-fx-num'), { yPercent: 45 * depth }, { yPercent: -45 * depth, ease: 'none', scrollTrigger: drift });
+          gsap.fromTo(q('.entry-fx-icon'), { y: 160 * depth, rotate: -14 }, { y: -160 * depth, rotate: 10, ease: 'none', scrollTrigger: drift });
+          gsap.fromTo(q('.entry-fx-orb'), { y: -120 * depth }, { y: 140 * depth, ease: 'none', scrollTrigger: drift });
+          gsap.fromTo(q('.capabilities-box'), { yPercent: 0 }, { yPercent: -6 * depth, ease: 'none', scrollTrigger: { ...drift } });
+        });
+      }
+    );
+
+    return () => mm.revert();
+  }, [serviceCount]);
+
+  const listRef = useRef(null);
+  const scrollToList = () => {
+    const el = listRef.current;
+    if (!el) return;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
+  };
+
   const handleRetry = () => {
     cmsService.initRemoteSync(true).catch(() => {});
   };
@@ -32,22 +129,10 @@ export default function ServicesPage() {
 
   return (
     <div className="services-page-root">
-      {/* Header Banner */}
-      <section className="page-header-banner">
-        <div className="container">
-          <span className="banner-eyebrow">MurtiHub Practice // Digital Disciplines</span>
-          <h1 className="banner-title text-display">
-            Our Services
-          </h1>
-          <p className="banner-desc lead-paragraph">
-            We deliver end-to-end Agentic & Generative AI solutions, high-performance web development,
-            distributed applications, CMS platforms, enterprise CRMs, and institutional UI/UX design.
-          </p>
-        </div>
-      </section>
+      <ServicesHero services={serviceList} onExplore={scrollToList} onOpenService={scrollToService} />
 
       {/* Detailed Editorial Services List */}
-      <section className="section section-light services-list-section">
+      <section className="section section-light services-list-section" ref={listRef}>
         <div className="container">
           {syncStatus.isError && (
             <div className="cms-status-banner cms-error" role="alert" style={{ marginBottom: '2rem' }}>
@@ -61,78 +146,115 @@ export default function ServicesPage() {
           )}
 
           {serviceList.length > 0 ? (
-            <div className="services-editorial-stream">
-              {serviceList.map((service, index) => {
-                // Alternating: one card dark, one card light
-                const isDark = index % 2 === 0;
-                const tags = Array.isArray(service.tags) ? service.tags : [];
-                const capabilities = Array.isArray(service.capabilities) ? service.capabilities : [];
+            <div className="services-layout">
+              <nav className="services-index" aria-label="Services index" ref={indexRef}>
+                <span className="services-index-label">Index</span>
+                <ol>
+                  {serviceList.map((service, index) => (
+                    <li key={`${service.id || service.slug}-nav`}>
+                      <button
+                        type="button"
+                        className={index === activeIdx ? 'is-active' : ''}
+                        onClick={() => scrollToService(index)}
+                        aria-current={index === activeIdx ? 'true' : undefined}
+                      >
+                        <span className="services-index-num">{String(index + 1).padStart(2, '0')}</span>
+                        <span>{service.title || service.name}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
 
-                return (
-                  <article
-                    key={service.id || service.slug}
-                    className={`service-editorial-entry ${isDark ? 'is-dark-variant' : 'is-light-variant'}`}
-                  >
-                    <div className="entry-header">
-                      <div className="entry-meta">
-                        <span className="entry-number">{service.id || `0${index + 1}`}</span>
-                        <span className="entry-tier">Institutional Discipline</span>
+              <div className="services-editorial-stream" ref={streamRef}>
+                {serviceList.map((service, index) => {
+                  const tags = Array.isArray(service.tags) ? service.tags : [];
+                  const capabilities = Array.isArray(service.capabilities) ? service.capabilities : [];
+
+                  const Icon = iconFor(service);
+                  const num = String(index + 1).padStart(2, '0');
+
+                  return (
+                    <article
+                      key={`${service.id || service.slug}-${index}`}
+                      ref={(el) => (entryRefs.current[index] = el)}
+                      data-idx={index}
+                      className={`service-editorial-entry mh-spot ${index === activeIdx ? 'is-current' : ''}`}
+                    >
+                      {/* parallax layers */}
+                      <div className="entry-fx" aria-hidden="true">
+                        <span className="entry-fx-orb" />
+                        <span className="entry-fx-num">{num}</span>
+                        <span className="entry-fx-icon">
+                          <Icon strokeWidth={0.8} />
+                        </span>
                       </div>
-                      {tags.length > 0 && (
-                        <div className="entry-tags">
-                          {tags.map((tag, idx) => (
-                            <React.Fragment key={tag}>
-                              <span className="entry-tag-text">{tag}</span>
-                              {idx < tags.length - 1 && <span className="entry-tag-separator">|</span>}
-                            </React.Fragment>
-                          ))}
-                        </div>
-                      )}
-                    </div>
 
-                    <div className="entry-content-grid">
-                      <div className="entry-left">
-                        <h2 className="entry-title text-h2">{service.title || service.name}</h2>
-                        <p className="entry-lead lead-paragraph">{service.description}</p>
-                        {service.longDescription && (
-                          <p className="entry-long">{service.longDescription}</p>
+                      <div className="entry-header">
+                        <div className="entry-badge">
+                          <span className="entry-badge-icon">
+                            <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
+                          </span>
+                          <span className="entry-number">
+                            Service <b>{num}</b> / {String(serviceList.length).padStart(2, '0')}
+                          </span>
+                        </div>
+                        {tags.length > 0 && (
+                          <ul className="entry-tags">
+                            {tags.map((tag) => (
+                              <li key={tag} className="entry-tag-text">{tag}</li>
+                            ))}
+                          </ul>
                         )}
-
-                        <div className="entry-cta">
-                          <Link to="/contact" className="btn btn-primary">
-                            <span>Initiate Consultation</span>
-                            <ArrowRight size={15} className="btn-hover-arrow" />
-                          </Link>
-                        </div>
                       </div>
 
-                      <div className="entry-right">
+                      <div className="entry-content-grid">
+                        <div className="entry-left">
+                          <h2 className="entry-title">{service.title || service.name}</h2>
+                          <p className="entry-lead">{service.description}</p>
+                          {service.longDescription && <p className="entry-long">{service.longDescription}</p>}
+
+                          <div className="entry-cta">
+                            <Link to="/contact" className="btn btn-primary">
+                              <span>Initiate Consultation</span>
+                              <ArrowRight size={15} className="btn-hover-arrow" />
+                            </Link>
+                          </div>
+                        </div>
+
                         {capabilities.length > 0 && (
-                          <div className="capabilities-box">
-                            <h4 className="capabilities-title">Core Architectural Capabilities</h4>
-                            <ul className="capabilities-list">
-                              {capabilities.map((cap, cIdx) => (
-                                <li key={cIdx} className="capability-item">
-                                  <Check size={16} className="text-accent" />
-                                  <span>{cap}</span>
-                                </li>
-                              ))}
-                            </ul>
+                          <div className="entry-right">
+                            <div className="capabilities-box">
+                              <h3 className="capabilities-title">
+                                <span>Core Capabilities</span>
+                                <small>{String(capabilities.length).padStart(2, '0')}</small>
+                              </h3>
+                              <ul className="capabilities-list">
+                                {capabilities.map((cap, cIdx) => (
+                                  <li key={cIdx} className="capability-item">
+                                    <span className="capability-check" aria-hidden="true">
+                                      <Check size={13} strokeWidth={2.6} />
+                                    </span>
+                                    <span>{cap}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
                           </div>
                         )}
                       </div>
-                    </div>
-                  </article>
-                );
-              })}
+                    </article>
+                  );
+                })}
+              </div>
             </div>
           ) : syncStatus.isLoading ? (
-            <div className="cms-section-loading" style={{ textAlign: 'center', padding: '4rem 1rem' }}>
-              <div className="loading-spinner" style={{ margin: '0 auto 1rem' }} />
+            <div className="cms-section-loading">
+              <div className="loading-spinner" />
               <p>Loading digital engineering services from MongoDB...</p>
             </div>
           ) : (
-            <div className="cms-section-empty" style={{ textAlign: 'center', padding: '4rem 1rem', color: '#64748b' }}>
+            <div className="cms-section-empty">
               <p>No services are currently published in the database.</p>
             </div>
           )}
@@ -148,12 +270,12 @@ export default function ServicesPage() {
             {delivery.intro && <p className="lead-paragraph delivery-intro">{delivery.intro}</p>}
             <div className="delivery-grid">
               {deliveryGroups.map((g, gi) => (
-                <div key={`${g.title}-${gi}`} className="delivery-card">
+                <div key={`${g.title}-${gi}`} className="delivery-card mh-spot" data-reveal={gi}>
                   <h3 className="delivery-card-title">{g.title}</h3>
                   <ul>
                     {g.items.map((item, ii) => (
                       <li key={ii}>
-                        <Check size={15} className="text-accent" />
+                        <Check size={15} />
                         <span>{item}</span>
                       </li>
                     ))}

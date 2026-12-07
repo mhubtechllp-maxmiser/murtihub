@@ -12,6 +12,7 @@ import ArchitecturePage from '../pages/ArchitecturePage';
 import CovenantPage from '../pages/CovenantPage';
 import TechArsenalPage from '../pages/TechArsenalPage';
 import ContactPage from '../pages/ContactPage';
+import PartnersPage from '../pages/PartnersPage';
 import CompanyPage from '../pages/CompanyPage';
 import CompliancePage from '../pages/CompliancePage';
 import AdminStudioPage from '../pages/AdminStudioPage';
@@ -34,6 +35,7 @@ export default function AppRouter() {
         <Route path="architecture" element={<ArchitecturePage />} />
         <Route path="covenant" element={<CovenantPage />} />
         <Route path="tech-arsenal" element={<TechArsenalPage />} />
+        <Route path="partners" element={<PartnersPage />} />
         <Route path="contact" element={<ContactPage />} />
         <Route path="company" element={<CompanyPage />} />
         <Route path="compliance" element={<CompliancePage />} />

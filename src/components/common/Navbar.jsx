@@ -4,6 +4,7 @@ import { Menu, X, ArrowRight } from 'lucide-react';
 import { cmsService } from '../../services/cmsService';
 import { mainNavigation } from '../../data/navigation';
 import MobileMenu from './MobileMenu';
+import ThemeToggle from './ThemeToggle';
 import './Navbar.scss';
 
 export default function Navbar() {
@@ -42,7 +43,11 @@ export default function Navbar() {
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
-  const navItems = navData?.main || mainNavigation;
+  const baseItems = navData?.main || mainNavigation;
+  // The stored CMS menu predates the Partners page: make sure it is always listed.
+  const navItems = baseItems.some((i) => i.path === '/partners')
+    ? baseItems
+    : [...baseItems, { label: 'Partners', path: '/partners' }];
 
   return (
     <>
@@ -56,13 +61,14 @@ export default function Navbar() {
           <Link to="/" className="navbar-brand" aria-label={`${brand.companyName || 'MurtiHub Technologies'} Home`}>
             <div className="brand-emblem-wrap">
               <img
-                src="/images/MHLOGO.png"
+                src="/images/mh-emblem-sm.webp"
                 alt="MurtiHub Technologies Logo"
                 className="brand-emblem"
-                width="42"
-                height="42"
+                width="128"
+                height="133"
               />
             </div>
+            <span className="brand-divider" aria-hidden="true" />
             <div className="brand-titles">
               <span className="brand-name">{brand.shortName || 'MurtiHub'}</span>
               <span className="brand-sub">Technologies</span>
@@ -89,9 +95,10 @@ export default function Navbar() {
 
           {/* Action / CTA */}
           <div className="navbar-actions">
-            <Link to="/contact" className="btn btn-primary btn-sm nav-cta">
+            <ThemeToggle className="nav-theme-toggle" />
+            <Link to="/contact" className="nav-cta">
               <span>Let's Build</span>
-              <ArrowRight size={14} className="btn-hover-arrow" aria-hidden="true" />
+              <ArrowRight size={18} strokeWidth={2} className="nav-cta-arrow" aria-hidden="true" />
             </Link>
 
             {/* Mobile Menu Toggle Button */}

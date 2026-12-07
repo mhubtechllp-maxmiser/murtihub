@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { AlertCircle, RefreshCw } from 'lucide-react';
+import { AlertCircle, RefreshCw, Layers, List } from 'lucide-react';
 import { cmsService } from '../services/cmsService';
 import ProjectShowcase from '../components/projects/ProjectShowcase';
 import CTASection from '../components/common/CTASection';
+import ProjectsBioscope from '../components/projects/ProjectsBioscope';
 import './ProjectsPage.scss';
 
 export default function ProjectsPage() {
@@ -23,6 +24,7 @@ export default function ProjectsPage() {
   };
 
   const [filter, setFilter] = useState('all');
+  const [view, setView] = useState('stack'); // 'stack' | 'list' (desktop only)
   const projectList = Array.isArray(projects) ? projects : [];
 
   // Filters appear only for client types actually present in the data.
@@ -37,19 +39,7 @@ export default function ProjectsPage() {
 
   return (
     <div className="projects-page-root">
-      {/* Header Banner */}
-      <section className="page-header-banner">
-        <div className="container">
-          <span className="banner-eyebrow">Portfolio // Our Published Work</span>
-          <h1 className="banner-title text-display">
-            Our Published&#10;Work.
-          </h1>
-          <p className="banner-desc lead-paragraph">
-            Every platform documented here is active in production, architected with deterministic
-            discipline, and operating with sovereign client ownership.
-          </p>
-        </div>
-      </section>
+      <ProjectsBioscope projects={projectList} />
 
       {/* Projects Editorial Showcase */}
       <section className="section section-light projects-showcase-section">
@@ -67,33 +57,51 @@ export default function ProjectsPage() {
 
           {projectList.length > 0 ? (
             <>
-              {filterDefs.length > 0 && (
-                <div className="projects-filter-bar" role="group" aria-label="Filter projects">
-                  <button type="button" className={!activeFilter ? 'is-active' : ''} onClick={() => setFilter('all')}>
-                    All
-                  </button>
-                  {filterDefs.map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      className={filter === f.id ? 'is-active' : ''}
-                      onClick={() => setFilter(f.id)}
-                      aria-pressed={filter === f.id}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <ProjectShowcase projects={visibleProjects} />
+              <ProjectShowcase
+                projects={visibleProjects}
+                wide
+                view={view}
+                toolbar={
+                  <div className="projects-toolbar">
+                    {filterDefs.length > 0 && (
+                      <div className="projects-filter-bar" role="group" aria-label="Filter projects">
+                        <button type="button" className={!activeFilter ? 'is-active' : ''} onClick={() => setFilter('all')} aria-pressed={!activeFilter}>
+                          All <span className="filter-count">{projectList.length}</span>
+                        </button>
+                        {filterDefs.map((f) => (
+                          <button
+                            key={f.id}
+                            type="button"
+                            className={filter === f.id ? 'is-active' : ''}
+                            onClick={() => setFilter(f.id)}
+                            aria-pressed={filter === f.id}
+                          >
+                            {f.label} <span className="filter-count">{projectList.filter(f.test).length}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    <div className="projects-view-toggle" role="group" aria-label="Choose how projects are shown">
+                      <button type="button" className={view === 'stack' ? 'is-active' : ''} onClick={() => setView('stack')} aria-pressed={view === 'stack'}>
+                        <Layers size={15} aria-hidden="true" />
+                        <span>Stack</span>
+                      </button>
+                      <button type="button" className={view === 'list' ? 'is-active' : ''} onClick={() => setView('list')} aria-pressed={view === 'list'}>
+                        <List size={15} aria-hidden="true" />
+                        <span>List</span>
+                      </button>
+                    </div>
+                  </div>
+                }
+              />
             </>
           ) : syncStatus.isLoading ? (
-            <div className="cms-section-loading" style={{ textAlign: 'center', padding: '4rem 1rem' }}>
-              <div className="loading-spinner" style={{ margin: '0 auto 1rem' }} />
+            <div className="cms-section-loading">
+              <div className="loading-spinner" />
               <p>Loading production projects from MongoDB...</p>
             </div>
           ) : (
-            <div className="cms-section-empty" style={{ textAlign: 'center', padding: '4rem 1rem', color: '#64748b' }}>
+            <div className="cms-section-empty">
               <p>No production projects are currently published in the database.</p>
             </div>
           )}

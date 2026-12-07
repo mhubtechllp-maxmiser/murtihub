@@ -3,11 +3,11 @@ import { cmsService } from '../../services/cmsService';
 import { useCounter } from '../../hooks/useCounter';
 import './StatStrip.scss';
 
-function StatItem({ stat, isLast }) {
+function StatItem({ stat, isLast, index }) {
   const [count, elementRef] = useCounter(stat.number, 1.8);
 
   return (
-    <div className="stat-item" ref={elementRef}>
+    <div className="stat-item mh-spot" ref={elementRef} data-reveal={index}>
       <div className="stat-figure">
         <span className="stat-number">{count}</span>
         <span className="stat-suffix">{stat.suffix}</span>
@@ -48,6 +48,7 @@ export default function StatStrip({ stats: initialStats, theme = 'light' }) {
             <StatItem
               key={stat.id || idx}
               stat={stat}
+              index={idx}
               isLast={idx === statList.length - 1}
             />
           ))}

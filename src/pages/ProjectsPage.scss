@@ -1,7 +1,113 @@
 @use '../styles/variables' as *;
 @use '../styles/mixins' as *;
 
-.projects-showcase-section {
-  background-color: $color-bg;
+.projects-page-root {
+  background: var(--mh-bg);
 }
 
+.projects-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 2rem;
+
+  .projects-filter-bar {
+    margin-bottom: 0;
+  }
+}
+
+// Stack / List switch: only meaningful where the stack exists (desktop)
+.projects-view-toggle {
+  display: none;
+  margin-left: auto;
+  padding: 0.3rem;
+  border-radius: $radius-pill;
+  border: 1px solid var(--mh-border);
+  background: var(--mh-surface);
+
+  @include respond-to(lg) {
+    display: inline-flex;
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.3rem;
+    padding: 0 1rem;
+    border-radius: $radius-pill;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--mh-muted);
+    transition: background $transition-fast, color $transition-fast;
+
+    &:hover {
+      color: var(--mh-ink);
+    }
+
+    &.is-active {
+      background: var(--mh-gradient-accent);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--mh-glow);
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+
+.projects-filter-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 2.5rem;
+  padding: 0.35rem;
+  border-radius: $radius-pill;
+  border: 1px solid var(--mh-border);
+  background: var(--mh-surface);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0 1.1rem;
+    border-radius: $radius-pill;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--mh-muted);
+    transition: background $transition-fast, color $transition-fast;
+
+    &:hover {
+      color: var(--mh-ink);
+    }
+
+    &.is-active {
+      background: var(--mh-gradient-accent);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--mh-glow);
+
+      .filter-count {
+        background: rgba(255, 255, 255, 0.22);
+        color: #fff;
+      }
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  .filter-count {
+    min-width: 1.4rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: $radius-pill;
+    background: var(--mh-surface-3);
+    font-size: 0.72rem;
+    color: var(--mh-text);
+    text-align: center;
+  }
+}

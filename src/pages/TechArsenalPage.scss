@@ -1,7 +1,3 @@
-@use '../styles/variables' as *;
-@use '../styles/mixins' as *;
-
-.tech-modules-section {
-  background-color: $color-bg;
+.tech-arsenal-page-root {
+  background: var(--mh-bg);
 }
-

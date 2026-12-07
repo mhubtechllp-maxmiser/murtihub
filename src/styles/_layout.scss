@@ -1,5 +1,5 @@
 // ==========================================
-// MURTIHUB TECHNOLOGIES — LAYOUT & GRIDS
+// MURTIHUB TECHNOLOGIES — LAYOUT & SECTIONS
 // ==========================================
 
 @use 'variables' as *;
@@ -17,10 +17,9 @@
   @include container($container-narrow);
 }
 
-// Section padding
 .section {
-  padding-top: clamp(4.5rem, 8vw, 8.5rem);
-  padding-bottom: clamp(4.5rem, 8vw, 8.5rem);
+  padding-top: clamp(4.5rem, 8vw, 8rem);
+  padding-bottom: clamp(4.5rem, 8vw, 8rem);
   position: relative;
 }
 
@@ -30,24 +29,42 @@
 }
 
 .section-lg {
-  padding-top: clamp(6rem, 11vw, 11.5rem);
-  padding-bottom: clamp(6rem, 11vw, 11.5rem);
+  padding-top: clamp(6rem, 11vw, 11rem);
+  padding-bottom: clamp(6rem, 11vw, 11rem);
 }
 
-// Section theme variations
+// Section tones — both follow the active theme.
 .section-light {
   background-color: $color-bg;
   color: $color-text-primary;
 }
 
 .section-surface {
-  background-color: $color-surface;
+  background-color: $color-bg-2;
   color: $color-text-primary;
 }
 
+// Blueprint grid fade used behind feature sections
+.section-grid {
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    @include grid-backdrop(72px);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 20%, transparent 75%);
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 20%, transparent 75%);
+    pointer-events: none;
+  }
+
+  > * {
+    position: relative;
+  }
+}
+
+// Always-dark band (also dark in the light theme)
 .section-dark {
-  background-color: $color-primary;
-  color: $color-white;
+  background-color: $color-deep;
+  color: #d6e0f7;
 
   h1, h2, h3, h4, h5, h6 {
     color: $color-white;
@@ -55,7 +72,7 @@
 
   .lead-paragraph,
   .metric-label {
-    color: rgba(255, 255, 255, 0.7);
+    color: rgba(214, 224, 247, 0.72);
   }
 
   .metric-number {
@@ -63,7 +80,6 @@
   }
 }
 
-// Thin architectural hairline divider
 .hairline {
   height: 1px;
   background-color: $color-border-subtle;
@@ -78,36 +94,12 @@
   border: none;
 }
 
-// Standard 12-column grid
 .grid-12 {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   gap: clamp(1rem, 2.5vw, 2.5rem);
 }
 
-// Asymmetric Service Grid Layout
-.service-asymmetric-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-
-  @include respond-to(md) {
-    grid-template-columns: repeat(12, 1fr);
-  }
-}
-
-// Asymmetric Project Grid Layout
-.project-asymmetric-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(1.5rem, 3vw, 3rem);
-
-  @include respond-to(lg) {
-    grid-template-columns: repeat(12, 1fr);
-  }
-}
-
-// Flex Utilities
 .flex-between {
   display: flex;
   align-items: center;
@@ -120,3 +112,24 @@
   justify-content: center;
 }
 
+// Scroll reveal (enabled by JS only, so content is never hidden without it)
+html.mh-reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition:
+    opacity 0.8s $ease-out-editorial,
+    transform 0.8s $ease-out-editorial;
+  transition-delay: calc(var(--reveal-i, 0) * 70ms);
+}
+
+html.mh-reveal-ready [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.mh-reveal-ready [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}

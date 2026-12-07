@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ExternalLink, AlertCircle, RefreshCw, Download } from 'lucide-react';
+import { ExternalLink, AlertCircle, RefreshCw, Download, Building2 } from 'lucide-react';
 import { cmsService } from '../services/cmsService';
 import {
   companyProfileSections,
@@ -7,6 +7,7 @@ import {
   hasValue,
 } from '../data/companyProfileFields';
 import CTASection from '../components/common/CTASection';
+import PageHero from '../components/common/PageHero';
 import './CompanyPage.scss';
 
 export default function CompanyPage() {
@@ -42,15 +43,20 @@ export default function CompanyPage() {
 
   return (
     <div className="company-page-root">
-      <section className="page-header-banner">
-        <div className="container">
-          <span className="banner-eyebrow">COMPANY INFORMATION</span>
-          <h1 className="banner-title text-display">{p.legalName || 'Corporate & Statutory Details'}</h1>
-          <p className="banner-desc lead-paragraph">
-            Registration, tax and statutory details of the firm, published for clients, government
-            departments and public sector buyers. All entries correspond to our official
-            registration documents, which are available on request for due diligence.
-          </p>
+      <PageHero
+        eyebrow="Company Information"
+        crumb="Company"
+        title="Statutory"
+        accent="Credentials."
+        description="Registration, tax and statutory details of the firm, published for clients, government departments and public sector buyers. All entries correspond to our official registration documents, available on request for due diligence."
+      >
+        <div className="company-hero-actions">
+          {hasValue(p.legalName) && (
+            <span className="company-legal-chip">
+              <Building2 size={16} aria-hidden="true" />
+              <span>{p.legalName}</span>
+            </span>
+          )}
           {hasValue(homeGovt?.profilePdfUrl) && (
             <a href={homeGovt.profilePdfUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary company-profile-btn">
               <Download size={15} />
@@ -58,9 +64,9 @@ export default function CompanyPage() {
             </a>
           )}
         </div>
-      </section>
+      </PageHero>
 
-      <section className="section section-light company-details-section">
+      <section className="section section-light section-grid company-details-section">
         <div className="container">
           {syncStatus.isError && (
             <div className="cms-status-banner cms-error" role="alert">
@@ -74,14 +80,17 @@ export default function CompanyPage() {
           )}
 
           {isEmpty ? (
-            <p className="company-empty">
+            <p className="cms-section-empty">
               {syncStatus.isLoading ? 'Loading company details…' : 'Company details are being updated. Please contact us for registration documents.'}
             </p>
           ) : (
             <div className="company-grid">
-              {sections.map((section) => (
-                <article key={section.id} className="company-card">
-                  <h2 className="company-card-title">{section.title}</h2>
+              {sections.map((section, idx) => (
+                <article key={section.id} className="company-card mh-spot" data-reveal={idx % 2}>
+                  <header className="company-card-head">
+                    <span className="company-card-num">{String(idx + 1).padStart(2, '0')}</span>
+                    <h2 className="company-card-title">{section.title}</h2>
+                  </header>
                   <dl className="company-dl">
                     {section.rows.map((f) => (
                       <div key={f.key} className="company-row">
@@ -100,8 +109,12 @@ export default function CompanyPage() {
               ))}
 
               {partners.length > 0 && (
-                <article className="company-card company-card-wide">
-                  <h2 className="company-card-title">Designated Partners</h2>
+                <article className="company-card company-card-wide mh-spot" data-reveal>
+                  <header className="company-card-head">
+                    <span className="company-card-num">{String(sections.length + 1).padStart(2, '0')}</span>
+                    <h2 className="company-card-title">Designated Partners</h2>
+                  </header>
+                  <div className="company-table-wrap">
                   <table className="company-table">
                     <thead>
                       <tr>
@@ -120,6 +133,7 @@ export default function CompanyPage() {
                       ))}
                     </tbody>
                   </table>
+                  </div>
                 </article>
               )}
             </div>

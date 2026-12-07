@@ -1,0 +1,557 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// ==========================================================================
+// LEADERSHIP HERO — copy + stats on the left; a tilted glass card stack with
+// a chess king, ringed by an arc that carries the four leadership values.
+// ==========================================================================
+
+.ld-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(7rem, 13vh, 9rem) 0 clamp(3rem, 6vw, 5rem);
+  background:
+    radial-gradient(50% 60% at 62% 45%, var(--mh-accent-soft), transparent 70%),
+    linear-gradient(180deg, var(--mh-bg-2) 0%, var(--mh-bg) 100%);
+}
+
+// ── Background ──────────────────────────────────────────────────────────────
+.ld-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.ld-glow {
+  position: absolute;
+  left: 46%;
+  top: 18%;
+  width: 34vw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--mh-glow), transparent);
+  opacity: 0.9;
+}
+
+.ld-waves {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 34%;
+
+  path {
+    fill: none;
+    stroke: var(--mh-accent);
+    stroke-width: 1.4;
+    opacity: 0.55;
+    filter: drop-shadow(0 0 6px var(--mh-accent));
+    stroke-dasharray: 2000;
+    stroke-dashoffset: 2000;
+    animation: ldDraw 2.6s 0.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  }
+
+  path + path {
+    opacity: 0.3;
+    animation-delay: 0.7s;
+  }
+}
+
+@keyframes ldDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+// ── Layout ──────────────────────────────────────────────────────────────────
+.ld-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr);
+  align-items: center;
+  gap: clamp(1rem, 2vw, 2rem);
+
+  @media (max-width: 1099px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ── Copy ────────────────────────────────────────────────────────────────────
+.ld-copy > * {
+  animation: ldUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@for $i from 1 through 5 {
+  .ld-copy > :nth-child(#{$i}) {
+    animation-delay: #{0.05 + $i * 0.08}s;
+  }
+}
+
+@keyframes ldUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
+.ld-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1.6rem;
+  font-size: 0.85rem;
+  color: var(--mh-muted);
+
+  a {
+    color: var(--mh-muted);
+    transition: color $transition-fast;
+
+    &:hover {
+      color: var(--mh-accent-ink);
+    }
+  }
+
+  span[aria-current] {
+    color: var(--mh-ink);
+  }
+}
+
+.ld-eyebrow {
+  @include eyebrow;
+  margin-bottom: 1.1rem;
+}
+
+.ld-title {
+  @include display-heading;
+  font-size: clamp(2.8rem, 5.6vw, 5.2rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+
+  em {
+    font-style: italic;
+    @include gradient-text;
+    padding-right: 0.06em;
+  }
+}
+
+.ld-desc {
+  margin-top: 1.5rem;
+  max-width: 34rem;
+  font-size: clamp(1.02rem, 1.25vw, 1.15rem);
+  line-height: 1.7;
+  color: var(--mh-muted);
+}
+
+.ld-stats {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 1rem;
+  margin-top: 2.4rem;
+
+  @media (min-width: 1100px) {
+    flex-wrap: nowrap;
+  }
+
+  > div {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+    column-gap: 0.85rem;
+    align-items: center;
+    padding-right: clamp(0.8rem, 1.4vw, 1.4rem);
+    margin-right: clamp(0.8rem, 1.4vw, 1.4rem);
+    border-right: 1px solid var(--mh-border-strong);
+
+    &:last-child {
+      border-right: 0;
+      margin-right: 0;
+      padding-right: 0;
+    }
+  }
+
+  dd {
+    grid-column: 2;
+    grid-row: 1;
+    font-family: $font-sans;
+    font-size: clamp(1.5rem, 2vw, 1.85rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--mh-ink);
+  }
+
+  dt {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    color: var(--mh-muted);
+  }
+}
+
+.ld-stat-icon {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 14px;
+  color: var(--mh-accent-ink);
+  background: linear-gradient(160deg, var(--mh-accent-soft), transparent);
+  border: 1px solid var(--mh-accent-line);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent);
+}
+
+// ── Visual ──────────────────────────────────────────────────────────────────
+.ld-visual {
+  --px: 0;
+  --py: 0;
+  --cx: 27%;
+  --cy: 50%;
+  --R: clamp(200px, 16.5vw, 250px);
+
+  position: relative;
+  height: clamp(480px, 40vw, 580px);
+
+  @media (max-width: 1099px) {
+    --cx: 36%;
+    --R: clamp(200px, 30vw, 260px);
+    margin-top: 1rem;
+  }
+}
+
+// glass card stack
+.ld-stack {
+  position: absolute;
+  left: var(--cx);
+  top: var(--cy);
+  width: calc(var(--R) * 0.98);
+  aspect-ratio: 0.92;
+  translate: -50% -50%;
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  animation: ldStackIn 1.4s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes ldStackIn {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+.ld-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 18%;
+  border: 1.5px solid rgba(120, 175, 255, 0.6);
+  background: linear-gradient(150deg, rgba(58, 130, 255, 0.3), rgba(10, 30, 90, 0.35) 55%, rgba(4, 12, 36, 0.55));
+  backdrop-filter: blur(6px);
+  box-shadow: 0 30px 60px -30px rgba(2, 8, 30, 0.9);
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ld-card--back2 {
+  transform: translate(-20%, -22%) translateZ(-140px) rotateZ(-24deg)
+    translate(calc(var(--px) * -18px), calc(var(--py) * -14px));
+  opacity: 0.8;
+  animation: ldFan2 1.4s 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ld-card--back1 {
+  transform: translate(22%, 8%) translateZ(-70px) rotateZ(-6deg) translate(calc(var(--px) * -10px), calc(var(--py) * -8px));
+  opacity: 0.95;
+  animation: ldFan1 1.4s 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes ldFan2 {
+  from {
+    transform: translateZ(-140px) rotateZ(-14deg);
+    opacity: 0;
+  }
+}
+
+@keyframes ldFan1 {
+  from {
+    transform: translateZ(-70px) rotateZ(-14deg);
+    opacity: 0;
+  }
+}
+
+.ld-card--front {
+  overflow: hidden;
+  border: 2px solid rgba(140, 190, 255, 0.85);
+  background: radial-gradient(90% 70% at 50% 30%, #1a3f9e 0%, #0a1f5c 55%, #050f30 100%);
+  box-shadow:
+    0 0 0 1px rgba(58, 130, 255, 0.4),
+    0 0 50px -6px rgba(58, 130, 255, 0.8),
+    0 40px 80px -30px rgba(2, 8, 30, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transform: rotateX(calc(10deg - var(--py) * 12deg)) rotateY(calc(-14deg + var(--px) * 18deg)) rotateZ(-14deg);
+  animation: ldFloat 7s ease-in-out infinite;
+}
+
+@keyframes ldFloat {
+  50% {
+    translate: 0 -10px;
+  }
+}
+
+// perspective chess board under the king
+.ld-board {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  bottom: -12%;
+  height: 52%;
+  background: repeating-conic-gradient(rgba(120, 170, 255, 0.28) 0 25%, rgba(4, 12, 36, 0.4) 0 50%) 50% 0 / 54px 54px;
+  transform: perspective(300px) rotateX(58deg);
+  transform-origin: 50% 0;
+  mask-image: linear-gradient(180deg, transparent, #000 35%, #000 70%, transparent);
+  opacity: 0.8;
+}
+
+.ld-chess {
+  position: absolute;
+  inset: 4% 4% 0;
+  width: 92%;
+  height: 96%;
+}
+
+.ld-king {
+  animation: ldKing 6s ease-in-out infinite;
+  transform-origin: 160px 260px;
+}
+
+@keyframes ldKing {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.ld-card-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.18) 45%, transparent 60%);
+  translate: -120% 0;
+  animation: ldSheen 6s 1.6s ease-in-out infinite;
+}
+
+@keyframes ldSheen {
+  0% {
+    translate: -120% 0;
+  }
+
+  35%,
+  100% {
+    translate: 120% 0;
+  }
+}
+
+// arc around the stack (only its right side shows)
+.ld-arc {
+  position: absolute;
+  left: calc(var(--cx) - var(--R));
+  top: calc(var(--cy) - var(--R));
+  width: calc(var(--R) * 2);
+  height: calc(var(--R) * 2);
+  overflow: visible;
+  mask-image: linear-gradient(90deg, transparent 52%, #000 72%);
+  pointer-events: none;
+
+  circle {
+    fill: none;
+    stroke-width: 0.008;
+    vector-effect: none;
+  }
+}
+
+.ld-arc-line {
+  stroke: var(--mh-accent);
+  filter: drop-shadow(0 0 0.02px var(--mh-accent));
+  opacity: 0.8;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transform: rotate(-90deg);
+  animation: ldArc 1.8s 0.5s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+@keyframes ldArc {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+// a spark that travels down the arc
+.ld-arc-runner {
+  stroke: #cfe0ff;
+  stroke-width: 0.016 !important;
+  stroke-linecap: round;
+  stroke-dasharray: 4 96;
+  filter: drop-shadow(0 0 0.03px #fff);
+  transform: rotate(-60deg);
+  animation: ldRun 5s 2s linear infinite;
+  opacity: 0;
+}
+
+@keyframes ldRun {
+  0% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+
+  10%,
+  30% {
+    opacity: 1;
+  }
+
+  38%,
+  100% {
+    stroke-dashoffset: -34;
+    opacity: 0;
+  }
+}
+
+// values hung on the arc
+.ld-values {
+  list-style: none;
+
+  li {
+    position: absolute;
+    left: calc(var(--cx) + cos(var(--a)) * var(--R));
+    top: calc(var(--cy) + sin(var(--a)) * var(--R));
+    display: flex;
+    align-items: center;
+    gap: clamp(0.9rem, 1.6vw, 1.6rem);
+    width: max-content;
+    translate: -7px -50%;
+    animation: ldValueIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(1s + var(--i) * 0.15s);
+  }
+}
+
+@keyframes ldValueIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+.ld-node {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--mh-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mh-accent) 25%, transparent), 0 0 16px var(--mh-accent);
+  animation: ldPulse 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.4s);
+}
+
+@keyframes ldPulse {
+  50% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--mh-accent) 8%, transparent), 0 0 22px var(--mh-accent);
+  }
+}
+
+.ld-value-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: clamp(3.4rem, 4.4vw, 4.4rem);
+  aspect-ratio: 1;
+  border-radius: 18px;
+  color: #dbe8ff;
+  background: linear-gradient(160deg, #13357f 0%, #0a1e52 100%);
+  border: 1px solid rgba(120, 175, 255, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 14px 30px -14px rgba(13, 85, 245, 0.8);
+  transition:
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.4s ease;
+
+  svg {
+    filter: drop-shadow(0 0 6px rgba(120, 175, 255, 0.8));
+  }
+
+  li:hover & {
+    transform: translateY(-4px) rotate(-6deg);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      0 18px 36px -12px rgba(13, 85, 245, 0.95);
+  }
+}
+
+.ld-value-copy {
+  display: grid;
+  gap: 0.3rem;
+  max-width: clamp(11rem, 13.5vw, 14rem);
+
+  strong {
+    font-family: $font-sans;
+    font-size: clamp(1rem, 1.25vw, 1.2rem);
+    font-weight: 600;
+    color: var(--mh-ink);
+  }
+
+  span {
+    font-size: clamp(0.8rem, 0.95vw, 0.9rem);
+    line-height: 1.5;
+    color: var(--mh-muted);
+  }
+}
+
+// ── Narrow screens: values become a grid under the stack ────────────────────
+@media (max-width: 767px) {
+  .ld-visual {
+    --cx: 50%;
+    --R: 180px;
+
+    height: auto;
+    padding-top: calc(var(--R) * 2.1);
+  }
+
+  .ld-stack {
+    top: calc(var(--R) * 1.05);
+  }
+
+  .ld-arc {
+    display: none;
+  }
+
+  .ld-values {
+    display: grid;
+    gap: 1rem;
+
+    li {
+      position: static;
+      width: auto;
+      translate: none;
+    }
+  }
+
+  .ld-node {
+    display: none;
+  }
+
+  .ld-value-copy {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-hero *,
+  .ld-hero *::before,
+  .ld-hero *::after {
+    animation: none !important;
+  }
+
+  .ld-waves path,
+  .ld-arc-line {
+    stroke-dashoffset: 0;
+  }
+}

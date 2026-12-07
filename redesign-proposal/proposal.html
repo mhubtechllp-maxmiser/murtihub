@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>murtihub.co.in — Website Redesign Proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet" />
+<style id="pagesizes"></style>
+<style>
+  :root {
+    --paper: #F6F5F1;
+    --paper-2: #EEECE5;
+    --white: #FFFFFF;
+    --ink: #0E1B33;
+    --ink-2: #2B3650;
+    --muted: #5D667A;
+    --line: #DCD8CD;
+    --line-2: #E7E4DB;
+    --blue: #2347A6;
+    --blue-soft: #E5EAF6;
+    --navy: #0E1B33;
+    --amber: #9A6412;
+    --amber-bg: #FCF1D8;
+    --red: #B4372C;
+    --serif: 'Source Serif 4', Georgia, serif;
+    --sans: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --hi: 'IBM Plex Sans Devanagari', 'IBM Plex Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #D9D6CC; }
+  body { font-family: var(--sans); color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  img { display: block; max-width: 100%; }
+
+  /* ---------- PDF sheets ---------- */
+  .sheet { width: 1440px; background: #E3E0D7; position: relative; overflow: hidden; break-after: page; }
+  .sheet:last-child { break-after: auto; }
+  .sheet-head { padding: 56px 64px 36px; display: grid; grid-template-columns: 380px 1fr; gap: 48px; align-items: start; }
+  .sheet-kicker { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; color: var(--blue); margin-bottom: 10px; }
+  .sheet-title { font-family: var(--serif); font-size: 44px; font-weight: 600; letter-spacing: -.02em; line-height: 1.05; }
+  .sheet-sub { font-size: 15px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+  .changes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 36px; list-style: none; padding-top: 6px; }
+  .changes li { font-size: 14.5px; line-height: 1.5; color: var(--ink-2); padding-left: 30px; position: relative; }
+  .changes li b { color: var(--ink); font-weight: 600; }
+  .changes li .n { position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: #fff; font: 600 11px/20px var(--mono); text-align: center; }
+  .sheet-foot { padding: 28px 64px 40px; display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--muted); }
+
+  .browser { margin: 0 64px; border-radius: 12px; overflow: hidden; background: var(--paper); box-shadow: 0 30px 60px -20px rgba(14,27,51,.35), 0 0 0 1px rgba(14,27,51,.08); }
+  .browser-bar { height: 40px; background: #F0EEE8; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+  .browser-bar i { width: 11px; height: 11px; border-radius: 50%; background: #CFCBC0; display: block; }
+  .browser-bar .url { margin-left: 18px; flex: 0 0 420px; height: 24px; border-radius: 6px; background: #fff; border: 1px solid var(--line); font: 12px/22px var(--mono); color: var(--muted); padding: 0 10px; }
+
+  /* annotation pins on the mock */
+  .pin { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: #fff; font: 600 12px/26px var(--mono); text-align: center; box-shadow: 0 0 0 4px rgba(180,55,44,.18); z-index: 5; }
+  .rel { position: relative; }
+
+  /* placeholder = value to be filled from official documents */
+  .ph { display: inline-block; background: var(--amber-bg); color: var(--amber); border: 1px dashed #D9A84A; border-radius: 4px; padding: 0 6px; font-family: var(--mono); font-size: .86em; line-height: 1.5; white-space: nowrap; }
+
+  /* ---------- SITE design system ---------- */
+  .site { background: var(--paper); color: var(--ink); }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 44px; }
+  .eyebrow { font: 600 12.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--blue); }
+  .h1 { font-family: var(--serif); font-weight: 600; font-size: 60px; line-height: 1.04; letter-spacing: -.025em; text-wrap: balance; }
+  .h2 { font-family: var(--serif); font-weight: 600; font-size: 40px; line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+  .h3 { font-family: var(--serif); font-weight: 600; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
+  .lead { font-size: 19px; line-height: 1.6; color: var(--ink-2); max-width: 60ch; }
+  .body { font-size: 16px; line-height: 1.65; color: var(--ink-2); max-width: 64ch; }
+  .small { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border-radius: 8px; font: 600 15px var(--sans); }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-line { border: 1px solid var(--ink); color: var(--ink); }
+  .tlink { font: 600 15px var(--sans); color: var(--blue); border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+  .arrow::after { content: '→'; font-family: var(--sans); }
+  .section { padding: 88px 0 96px; }
+  .rule { height: 1px; background: var(--line); }
+
+  /* nav */
+  .nav { height: 76px; border-bottom: 1px solid var(--line); display: flex; align-items: center; background: var(--paper); }
+  .nav .wrap { display: flex; align-items: center; width: 100%; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand img { width: 40px; height: 40px; object-fit: contain; }
+  .brand-name { font: 600 17px var(--sans); line-height: 1.1; }
+  .brand-name small { display: block; font: 500 11.5px var(--mono); color: var(--muted); letter-spacing: .04em; }
+  .nav ul { list-style: none; display: flex; gap: 28px; margin-left: 56px; font-size: 15px; font-weight: 500; color: var(--ink-2); }
+  .nav ul li.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--blue); padding-bottom: 4px; }
+  .nav .right { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+  .lang { font: 500 13px var(--hi); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; }
+  .lang b { color: var(--ink); font-family: var(--sans); }
+  .nav .btn { height: 40px; font-size: 14px; }
+
+  /* facts table (document style) */
+  .facts { background: var(--white); border: 1px solid var(--line); border-radius: 10px; }
+  .facts-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 22px; border-bottom: 1px solid var(--line); }
+  .facts-head span { font: 600 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .facts dl { padding: 4px 22px 8px; }
+  .facts dl div { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 11px 0; border-bottom: 1px dashed var(--line-2); font-size: 14.5px; }
+  .facts dl div:last-child { border-bottom: 0; }
+  .facts dt { color: var(--muted); }
+  .facts dd { color: var(--ink); font-weight: 500; }
+  .facts-foot { padding: 14px 22px; border-top: 1px solid var(--line); background: #FBFAF7; border-radius: 0 0 10px 10px; display: flex; justify-content: space-between; font-size: 13.5px; }
+
+  /* chips / tags */
+  .tag { display: inline-block; font: 500 12.5px var(--mono); color: var(--ink-2); background: var(--paper-2); border-radius: 4px; padding: 3px 8px; }
+  .badge-gov { display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--mono); letter-spacing: .04em; color: var(--blue); background: var(--blue-soft); border-radius: 4px; padding: 4px 8px; text-transform: uppercase; }
+
+  /* footer */
+  .footer { background: var(--navy); color: #C9D0DE; padding: 64px 0 36px; }
+  .footer .cols { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 40px; }
+  .footer h5 { font: 600 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #8C97AE; margin-bottom: 14px; }
+  .footer li { list-style: none; font-size: 14.5px; line-height: 2; }
+  .footer .legal { margin-top: 44px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.12); font: 12.5px/1.8 var(--mono); color: #8C97AE; display: flex; justify-content: space-between; gap: 24px; }
+  .footer .ph { background: rgba(252,241,216,.12); color: #E9C77F; border-color: rgba(233,199,127,.5); }
+
+  /* generic grids */
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .split { display: grid; grid-template-columns: 340px 1fr; gap: 72px; }
+
+  /* cover */
+  .cover { background: var(--ink); color: #E9ECF3; height: 1000px; padding: 72px 88px; display: flex; flex-direction: column; }
+  .cover .top { display: flex; justify-content: space-between; align-items: center; font: 13px var(--mono); color: #8C97AE; letter-spacing: .06em; }
+  .cover h1 { font-family: var(--serif); font-weight: 600; font-size: 92px; line-height: .98; letter-spacing: -.03em; color: #fff; margin-top: auto; max-width: 15ch; }
+  .cover .sub { font-size: 21px; line-height: 1.55; color: #B8C1D3; max-width: 58ch; margin-top: 28px; }
+  .cover .meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 64px; padding-top: 28px; border-top: 1px solid rgba(255,255,255,.14); }
+  .cover .meta b { display: block; font: 600 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #7F8BA4; margin-bottom: 8px; }
+  .cover .meta span { font-size: 16px; color: #E9ECF3; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- ============ 1. COVER ============ -->
+<section class="sheet" style="page: p1">
+  <div class="cover">
+    <div class="top">
+      <span>MURTIHUB TECHNOLOGIES</span>
+      <span>WEBSITE REDESIGN PROPOSAL · DECEMBER 2026</span>
+    </div>
+    <h1>A website that passes a tender check.</h1>
+    <p class="sub">A redesign of murtihub.co.in for Government and PSU buyers. Plain language, documented facts, and every claim backed by a document an evaluator can ask for.</p>
+    <div class="meta">
+      <div><b>Audience</b><span>PSU and Government procurement teams, technical evaluators, enterprise clients</span></div>
+      <div><b>Goal</b><span>Show who we are, what we deliver, and how to verify it, within one minute</span></div>
+      <div><b>Scope</b><span>8 pages: Home, About, Services, Projects, Company, Compliance, Leadership, Contact</span></div>
+      <div><b>Reading this PDF</b><span><span class="ph">[Amber]</span> = value to be filled from official documents. <span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#B4372C;vertical-align:-3px"></span> = change explained at top of page</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. AUDIT ============ -->
+<section class="sheet" style="page: p2">
+  <div class="sheet-head">
+    <div>
+      <div class="sheet-kicker">01 · AUDIT</div>
+      <h2 class="sheet-title">What the current site tells an evaluator.</h2>
+      <p class="sheet-sub">Reviewed live at murtihub.co.in on 1 Dec 2026, desktop and mobile.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <figure style="background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px rgba(14,27,51,.1)">
+        <img src="current-home.jpg" style="width:100%;height:260px;object-fit:cover;object-position:top" alt="Current home page" />
+        <figcaption class="small" style="padding:10px 14px">Current home: “Ideas Today, Impact Tomorrow”. Does not say what the company does or for whom.</figcaption>
+      </figure>
+      <figure style="background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px rgba(14,27,51,.1)">
+        <img src="current-about.jpg" style="width:100%;height:260px;object-fit:cover;object-position:top" alt="Current about page" />
+        <figcaption class="small" style="padding:10px 14px">Current About: “Digital Sovereignty”. No founding year, team size, registration or client sector.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div style="margin:0 64px;background:#fff;border-radius:12px;box-shadow:0 0 0 1px rgba(14,27,51,.08)">
+    <div style="display:grid;grid-template-columns:60px 300px 1fr 300px;padding:16px 28px;border-bottom:1px solid var(--line);font:600 12px var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase">
+      <span>#</span><span>Finding</span><span>Why it matters for a tender</span><span>Redesign fix</span>
+    </div>
+    <div class="audit">
+      <div><span>01</span><b>Decorative display font (Amarante) used for all text</b><p>Body copy, numbers and tables are hard to read; looks informal next to PSU vendor sites.</p><em>Serif headings + IBM Plex Sans body, with a Devanagari companion for Hindi.</em></div>
+      <div><span>02</span><b>Hero does not say what we do</b><p>“Ideas Today, Impact Tomorrow” gives an evaluator nothing to score.</p><em>Headline names the service, the buyer and the delivery model.</em></div>
+      <div><span>03</span><b>Hype and unverifiable claims</b><p>“Petabyte-scale”, “zero downtime”, “100% commitment”, “Digital Sovereignty”. Unprovable claims cost credibility.</p><em>Plain, specific copy. Every number links to proof.</em></div>
+      <div><span>04</span><b>Round numbers with no source</b><p>“10+ clients”, “10+ projects”, “5+ industries”. Evaluators ask for work orders.</p><em>Figures only from records, each with an “as of” date.</em></div>
+      <div><span>05</span><b>Portfolio is gaming and streaming</b><p>No client type, sector, year or scope; nothing for Government, PSU or AI/ML.</p><em>Case-study format with client type, sector, year, scope, outcome; Govt/PSU filter.</em></div>
+      <div><span>06</span><b>Company and Compliance pages are not linked</b><p>LLPIN, GSTIN, Udyam, registered office: the first things a buyer checks are hard to find.</p><em>In main navigation, on the home page, and in every footer.</em></div>
+      <div><span>07</span><b>Long pinned “Pillars” scroll</b><p>About 3,200px of scrolling philosophy before services; most evaluators leave first.</p><em>Removed from home; values move to About in 3 short lines.</em></div>
+      <div><span>08</span><b>Dark, glowing “AI” look; low-contrast small text</b><p>Generic; small grey-on-navy text fails accessibility contrast (GIGW requires it).</p><em>Light paper base, ink text, one blue accent, WCAG AA contrast.</em></div>
+      <div><span>09</span><b>No Hindi anywhere</b><p>The HUDCO bid asks for Hindi + English. Government sites are expected to be bilingual.</p><em>हिंदी toggle in the header; key pages in Hindi.</em></div>
+      <div><span>10</span><b>Contact not in the main menu</b><p>“Let’s Build” is unclear for a procurement officer looking to request documents.</p><em>“Contact” in menu + “Request company profile” action.</em></div>
+    </div>
+  </div>
+  <style>
+    .audit > div { display: grid; grid-template-columns: 60px 300px 1fr 300px; padding: 18px 28px; border-bottom: 1px solid var(--line-2); align-items: start; }
+    .audit > div:last-child { border-bottom: 0; }
+    .audit span { font: 600 14px var(--mono); color: var(--red); }
+    .audit b { font-size: 15.5px; font-weight: 600; line-height: 1.4; padding-right: 24px; }
+    .audit p { font-size: 14.5px; line-height: 1.55; color: var(--ink-2); padding-right: 28px; }
+    .audit em { font-style: normal; font-size: 14.5px; line-height: 1.5; color: var(--blue); font-weight: 500; }
+  </style>
+  <div class="sheet-foot"><span>murtihub.co.in · Redesign proposal</span><span>Audit</span></div>
+</section>
+
+<!-- ============ 3. DESIGN SYSTEM ============ -->
+<section class="sheet" style="page: p3">
+  <div class="sheet-head">
+    <div>
+      <div class="sheet-kicker">02 · DESIGN DIRECTION</div>
+      <h2 class="sheet-title">Calm, documented, accountable.</h2>
+      <p class="sheet-sub">Closer to a well-made annual report than a startup landing page. The design gets out of the way of the facts.</p>
+    </div>
+    <ul class="changes">
+      <li><span class="n">A</span><b>Light “paper” base</b> with ink text. The only dark surface is the footer.</li>
+      <li><span class="n">B</span><b>One accent colour</b>: a calm institutional blue taken from the current logo.</li>
+      <li><span class="n">C</span><b>Serif for headings</b> (Source Serif) for authority; <b>IBM Plex Sans</b> for reading; Plex Mono for IDs such as LLPIN and GSTIN.</li>
+      <li><span class="n">D</span><b>Bilingual-ready</b>: IBM Plex Sans Devanagari matches the Latin type, so Hindi pages look native.</li>
+      <li><span class="n">E</span><b>Document-style fact tables</b> instead of glowing cards: registrations, team, certifications.</li>
+      <li><span class="n">F</span><b>Accessible</b>: AA contrast, visible focus, 16px+ body text, in line with GIGW guidelines.</li>
+    </ul>
+  </div>
+
+  <div style="margin:0 64px;display:grid;grid-template-columns:1.25fr 1fr;gap:24px">
+    <!-- type -->
+    <div style="background:#fff;border-radius:12px;padding:40px 44px;box-shadow:0 0 0 1px rgba(14,27,51,.08)">
+      <div class="eyebrow" style="margin-bottom:22px">Typography</div>
+      <div style="font:600 64px/1 var(--serif);letter-spacing:-.025em">AI systems for public service.</div>
+      <div class="small" style="margin:10px 0 28px;font-family:var(--mono)">Display · Source Serif 4 SemiBold · 60–64px · −2.5%</div>
+      <div style="font:600 34px/1.15 var(--serif);letter-spacing:-.02em">Delivery you can verify</div>
+      <div class="small" style="margin:8px 0 26px;font-family:var(--mono)">H2 · Source Serif 4 SemiBold · 40px</div>
+      <p class="lead" style="font-size:18px">We design, build and support AI/ML solutions for government departments, PSUs and enterprises, in Hindi and English.</p>
+      <div class="small" style="margin:8px 0 26px;font-family:var(--mono)">Lead · IBM Plex Sans Regular · 19px / 1.6</div>
+      <p style="font:500 24px/1.5 var(--hi)">सरकारी और सार्वजनिक क्षेत्र के लिए एआई समाधान।</p>
+      <div class="small" style="margin:8px 0 26px;font-family:var(--mono)">Hindi · IBM Plex Sans Devanagari · same metrics as Latin</div>
+      <div style="display:flex;gap:28px;align-items:baseline">
+        <span style="font:500 18px var(--mono)">LLPIN <span class="ph">AAA-0000</span></span>
+        <span style="font:500 18px var(--mono)">GSTIN <span class="ph">00XXXXX0000X0Z0</span></span>
+      </div>
+      <div class="small" style="margin-top:8px;font-family:var(--mono)">IDs · IBM Plex Mono · tabular figures</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <!-- colours -->
+      <div style="background:#fff;border-radius:12px;padding:34px 36px;box-shadow:0 0 0 1px rgba(14,27,51,.08)">
+        <div class="eyebrow" style="margin-bottom:20px">Colour</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px">
+          <div><div style="height:84px;border-radius:8px;background:#F6F5F1;box-shadow:inset 0 0 0 1px var(--line)"></div><div class="sw">Paper<br/>#F6F5F1</div></div>
+          <div><div style="height:84px;border-radius:8px;background:#FFFFFF;box-shadow:inset 0 0 0 1px var(--line)"></div><div class="sw">Surface<br/>#FFFFFF</div></div>
+          <div><div style="height:84px;border-radius:8px;background:#0E1B33"></div><div class="sw">Ink<br/>#0E1B33</div></div>
+          <div><div style="height:84px;border-radius:8px;background:#5D667A"></div><div class="sw">Muted<br/>#5D667A</div></div>
+          <div><div style="height:84px;border-radius:8px;background:#2347A6"></div><div class="sw">Accent<br/>#2347A6</div></div>
+        </div>
+        <style>.sw{font:12px/1.5 var(--mono);color:var(--muted);margin-top:8px}</style>
+      </div>
+      <!-- components -->
+      <div style="background:#fff;border-radius:12px;padding:34px 36px;box-shadow:0 0 0 1px rgba(14,27,51,.08);flex:1">
+        <div class="eyebrow" style="margin-bottom:20px">Components</div>
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:24px">
+          <span class="btn btn-primary">Request company profile</span>
+          <span class="btn btn-line">View services</span>
+          <span class="tlink arrow">Verify on MCA </span>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px">
+          <span class="badge-gov">● PSU</span><span class="badge-gov">● State Government</span><span class="tag">Python</span><span class="tag">RAG</span><span class="tag">Hindi / English</span>
+        </div>
+        <div class="facts">
+          <div class="facts-head"><span>At a glance</span><span>Updated Dec 2026</span></div>
+          <dl>
+            <div><dt>Constitution</dt><dd>Limited Liability Partnership</dd></div>
+            <div><dt>LLPIN</dt><dd style="font-family:var(--mono)"><span class="ph">AAA-0000</span></dd></div>
+            <div><dt>MSME status</dt><dd><span class="ph">Micro / Small</span> · Udyam registered</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sheet-foot"><span>murtihub.co.in · Redesign proposal</span><span>Design direction</span></div>
+</section>
+
+<!-- ============ 4. HOME ============ -->
+<section class="sheet" style="page: p4">
+  <div class="sheet-head">
+    <div>
+      <div class="sheet-kicker">03 · HOME</div>
+      <h2 class="sheet-title">Home page</h2>
+      <p class="sheet-sub">murtihub.co.in/</p>
+    </div>
+    <ul class="changes">
+      <li><span class="n">1</span><b>Menu</b> now includes Company, Compliance and Contact, plus a हिंदी toggle.</li>
+      <li><span class="n">2</span><b>Headline says what we do and for whom</b>, in plain language.</li>
+      <li><span class="n">3</span><b>Registration panel in the first screen</b>: LLPIN, GSTIN, Udyam, GeM, with a link to verify on MCA. Badges appear only for registrations actually held.</li>
+      <li><span class="n">4</span><b>Services as an index</b> (number, name, one line), not glowing cards.</li>
+      <li><span class="n">5</span><b>Case studies show client type, sector, year and scope.</b> Govt/PSU work comes first. Real screenshots replace stock photos.</li>
+      <li><span class="n">6</span><b>Figures with sources</b>, each with an “as of” date. The pinned “Pillars” scroll is removed.</li>
+      <li><span class="n">7</span><b>Procurement action</b>: request documents / download company profile.</li>
+      <li><span class="n">8</span><b>Footer</b> carries legal identity on every page.</li>
+    </ul>
+  </div>
+
+  <div class="browser">
+    <div class="browser-bar"><i></i><i></i><i></i><span class="url">https://murtihub.co.in</span></div>
+    <div class="site">
+      <!-- nav -->
+      <nav class="nav rel">
+        <span class="pin" style="left:22px;top:25px">1</span>
+        <div class="wrap">
+          <div class="brand"><img src="../public/images/MHLOGO.png" alt="" /><div class="brand-name">MurtiHub Technologies<small>LLP · AI &amp; SOFTWARE</small></div></div>
+          <ul><li>About</li><li>Services</li><li>Projects</li><li>Company</li><li>Compliance</li><li>Contact</li></ul>
+          <div class="right"><span class="lang"><b>EN</b> · हिंदी</span><span class="btn btn-primary">Request a proposal</span></div>
+        </div>
+      </nav>
+
+      <!-- hero -->
+      <header class="rel" style="padding:84px 0 92px;background:linear-gradient(180deg,#F6F5F1, #EFEDE6);">
+        <span class="pin" style="left:22px;top:150px">2</span>
+        <span class="pin" style="right:22px;top:110px">3</span>
+        <div class="wrap" style="display:grid;grid-template-columns:1.25fr 1fr;gap:64px;align-items:center">
+          <div>
+            <div class="eyebrow" style="margin-bottom:22px">AI · Machine Learning · Software Systems</div>
+            <h1 class="h1">AI and software systems for government, PSUs and enterprises.</h1>
+            <p class="lead" style="margin-top:24px">We design, build, integrate and support AI/ML solutions: in Hindi and English, on-premise or on government cloud, with on-site teams where the work needs them.</p>
+            <div style="display:flex;gap:16px;align-items:center;margin-top:34px">
+              <span class="btn btn-primary">See our services</span>
+              <span class="btn btn-line">Download company profile (PDF)</span>
+            </div>
+          </div>
+          <div class="facts">
+            <div class="facts-head"><span>Registered entity</span><span class="badge-gov">● GeM Seller</span></div>
+            <dl>
+              <div><dt>Legal name</dt><dd><span class="ph">MurtiHub Technologies LLP</span></dd></div>
+              <div><dt>LLPIN</dt><dd style="font-family:var(--mono)"><span class="ph">AAA-0000</span></dd></div>
+              <div><dt>GSTIN</dt><dd style="font-family:var(--mono)"><span class="ph">00XXXXX0000X0Z0</span></dd></div>
+              <div><dt>Udyam (MSME)</dt><dd style="font-family:var(--mono)"><span class="ph">UDYAM-XX-00-0000000</span></dd></div>
+              <div><dt>Incorporated</dt><dd><span class="ph">DD Month YYYY</span></dd></div>
+            </dl>
+            <div class="facts-foot"><span class="tlink arrow">Verify on MCA </span><span class="small">Full statutory details →</span></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- trust strip -->
+      <div style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff">
+        <div class="wrap" style="display:grid;grid-template-columns:repeat(5,1fr);">
+          <div class="ts">Registered LLP<small>Ministry of Corporate Affairs</small></div>
+          <div class="ts">MSME · Udyam<small>Eligible for MSE preference</small></div>
+          <div class="ts">GeM Seller<small>Direct public procurement</small></div>
+          <div class="ts">Hindi + English<small>Input, output and interfaces</small></div>
+          <div class="ts">Data in India<small>On-premise or MeitY cloud</small></div>
+        </div>
+        <style>.ts{padding:22px 0 22px 22px;border-left:1px solid var(--line-2);font:600 15px var(--sans)}.ts:first-child{border-left:0;padding-left:0}.ts small{display:block;font:400 13px var(--sans);color:var(--muted);margin-top:4px}</style>
+      </div>
+
+      <!-- services index -->
+      <section class="section rel">
+        <span class="pin" style="left:22px;top:96px">4</span>
+        <div class="wrap split">
+          <div>
+            <div class="eyebrow" style="margin-bottom:16px">Services</div>
+            <h2 class="h2">What we deliver.</h2>
+            <p class="body" style="margin-top:18px">From a first model to a system in daily use, with the support contract that keeps it running.</p>
+            <div style="margin-top:28px"><span class="tlink arrow">All services and delivery models </span></div>
+          </div>
+          <div class="svc-index">
+            <div><span>01</span><b>AI / ML solution development</b><p>Prediction, classification and anomaly detection models, deployed as secure APIs.</p></div>
+            <div><span>02</span><b>Generative AI &amp; Indic language AI</b><p>Chat assistants and document Q&amp;A in Hindi and English, on-premise if needed.</p></div>
+            <div><span>03</span><b>Document AI &amp; intelligent OCR</b><p>Extract fields from scanned forms and records, with human verification.</p></div>
+            <div><span>04</span><b>AI integration with existing systems</b><p>Connect models and pre-built AI modules to portals and ERPs you already run.</p></div>
+            <div><span>05</span><b>Web, mobile &amp; data platforms</b><p>Bilingual portals, dashboards and admin systems that host the AI.</p></div>
+            <div><span>06</span><b>Support, AMC &amp; on-site resources</b><p>Agreed response times, retraining and engineers at your office.</p></div>
+          </div>
+        </div>
+        <style>
+          .svc-index>div{display:grid;grid-template-columns:56px 330px 1fr;gap:20px;padding:20px 0;border-top:1px solid var(--line);align-items:baseline}
+          .svc-index>div:last-child{border-bottom:1px solid var(--line)}
+          .svc-index span{font:500 14px var(--mono);color:var(--blue)}
+          .svc-index b{font:600 19px var(--serif);letter-spacing:-.01em}
+          .svc-index p{font-size:15px;line-height:1.55;color:var(--muted)}
+        </style>
+      </section>
+
+      <!-- case studies -->
+      <section class="section rel" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+        <span class="pin" style="left:22px;top:96px">5</span>
+        <div class="wrap">
+          <div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:40px">
+            <div><div class="eyebrow" style="margin-bottom:16px">Selected work</div><h2 class="h2">Case studies.</h2></div>
+            <div style="display:flex;gap:8px"><span class="chip on">All</span><span class="chip">Government &amp; PSU</span><span class="chip">Enterprise</span><span class="chip">Our products</span></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:28px">
+            <article class="case case-ph">
+              <div class="case-img" style="background:repeating-linear-gradient(135deg,#F3EFE3 0 14px,#F8F5EC 14px 28px);display:flex;align-items:center;justify-content:center"><span class="ph" style="font-size:14px">[Project screenshot]</span></div>
+              <div class="case-body">
+                <div class="case-meta"><span class="badge-gov">● PSU</span><span>Housing &amp; Urban Development</span><span><span class="ph">2025–26</span></span></div>
+                <h3 class="h3"><span class="ph" style="font-family:var(--serif);font-size:20px">[Government / PSU project name]</span></h3>
+                <dl class="case-dl">
+                  <div><dt>Client</dt><dd><span class="ph">As permitted by work order</span></dd></div>
+                  <div><dt>Scope</dt><dd><span class="ph">Scope as per work order</span></dd></div>
+                  <div><dt>Outcome</dt><dd><span class="ph">From completion certificate</span></dd></div>
+                </dl>
+              </div>
+            </article>
+            <div style="display:flex;flex-direction:column;gap:28px">
+              <article class="case case-row">
+                <img src="../public/images/projects/omni.jpg" alt="" />
+                <div class="case-body">
+                  <div class="case-meta"><span class="badge-gov" style="color:var(--ink-2);background:var(--paper-2)">● Enterprise</span><span>Telecom</span></div>
+                  <h3 class="h3" style="font-size:20px">Unisolutions International</h3>
+                  <p class="small">Telecom and technology solutions platform for businesses across India and Africa.</p>
+                </div>
+              </article>
+              <article class="case case-row">
+                <div style="background:repeating-linear-gradient(135deg,#F3EFE3 0 14px,#F8F5EC 14px 28px);display:flex;align-items:center;justify-content:center"><span class="ph">[Real screenshot]</span></div>
+                <div class="case-body">
+                  <div class="case-meta"><span class="badge-gov" style="color:var(--ink-2);background:var(--paper-2)">● Our product</span><span>Media</span></div>
+                  <h3 class="h3" style="font-size:20px">GHSnap Flix</h3>
+                  <p class="small">Video-on-demand platform with adaptive streaming and transcoding.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+        <style>
+          .chip{font:500 14px var(--sans);padding:8px 16px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2)}
+          .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+          .case{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+          .case-img{height:250px}
+          .case-body{padding:24px 28px 28px}
+          .case-meta{display:flex;gap:14px;align-items:center;font:500 13px var(--mono);color:var(--muted);margin-bottom:14px}
+          .case-dl{margin-top:18px}
+          .case-dl div{display:grid;grid-template-columns:90px 1fr;gap:12px;padding:9px 0;border-top:1px dashed var(--line);font-size:14.5px}
+          .case-dl dt{color:var(--muted)}
+          .case-row{display:grid;grid-template-columns:200px 1fr}
+          .case-row img{width:200px;height:100%;object-fit:cover}
+          .case-row .case-body{padding:22px 24px}
+        </style>
+      </section>
+
+      <!-- figures -->
+      <section class="section rel" style="padding:80px 0">
+        <span class="pin" style="left:22px;top:84px">6</span>
+        <div class="wrap">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink)">
+            <div class="fig"><b><span class="ph" style="font-size:30px">YYYY</span></b><span>Year incorporated</span><small>Source: LLP certificate</small></div>
+            <div class="fig"><b><span class="ph" style="font-size:30px">00</span></b><span>Team members</span><small>As of Dec 2026 · payroll</small></div>
+            <div class="fig"><b><span class="ph" style="font-size:30px">00</span></b><span>Projects delivered</span><small>Work orders on file</small></div>
+            <div class="fig"><b>2</b><span>Languages supported</span><small>Hindi and English</small></div>
+          </div>
+        </div>
+        <style>.fig{padding:28px 24px 0 0}.fig b{display:block;font:600 52px/1 var(--serif);letter-spacing:-.02em;margin-bottom:14px}.fig span{display:block;font:600 16px var(--sans)}.fig small{display:block;font:13px var(--mono);color:var(--muted);margin-top:6px}</style>
+      </section>
+
+      <!-- procurement CTA -->
+      <section class="rel" style="padding:0 0 96px">
+        <span class="pin" style="left:22px;top:30px">7</span>
+        <div class="wrap">
+          <div style="background:var(--blue);color:#fff;border-radius:14px;padding:56px 60px;display:grid;grid-template-columns:1.4fr 1fr;gap:48px;align-items:center">
+            <div>
+              <div style="font:600 12.5px var(--mono);letter-spacing:.1em;color:#BFCBEF;margin-bottom:14px">FOR PROCUREMENT TEAMS</div>
+              <h2 class="h2" style="color:#fff">Evaluating vendors? We send the documents.</h2>
+              <p style="font-size:17px;line-height:1.6;color:#DCE3F6;margin-top:16px;max-width:52ch">Incorporation certificate, GST, Udyam, turnover certificate (CA), work orders and completion certificates, sent within one working day.</p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;align-items:flex-start">
+              <span class="btn" style="background:#fff;color:var(--ink)">Request company documents</span>
+              <span style="font:500 15px var(--mono);color:#DCE3F6">enquiry@murtihub.co.in</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- footer -->
+      <footer class="footer rel">
+        <span class="pin" style="left:22px;top:24px">8</span>
+        <div class="wrap">
+          <div class="cols">
+            <div><div class="brand"><img src="../public/images/MHLOGO.png" alt="" /><div class="brand-name" style="color:#fff">MurtiHub Technologies<small style="color:#8C97AE">LLP · AI &amp; SOFTWARE</small></div></div><p style="font-size:14.5px;line-height:1.6;margin-top:18px;max-width:34ch">AI/ML and software systems for government, PSUs and enterprises.</p></div>
+            <div><h5>Company</h5><ul><li>About</li><li>Leadership</li><li>Company information</li><li>Compliance</li></ul></div>
+            <div><h5>Work</h5><ul><li>Services</li><li>Projects</li><li>Download profile (PDF)</li></ul></div>
+            <div><h5>Contact</h5><ul><li>enquiry@murtihub.co.in</li><li><span class="ph">+91 00000 00000</span></li><li>Privacy · Terms</li></ul></div>
+          </div>
+          <div class="legal">
+            <span><span class="ph">MurtiHub Technologies LLP</span> · LLPIN <span class="ph">AAA-0000</span> · GSTIN <span class="ph">00XXXXX0000X0Z0</span> · Udyam <span class="ph">UDYAM-XX-00-0000000</span></span>
+            <span>© 2026</span>
+          </div>
+          <div style="font:12.5px var(--mono);color:#8C97AE;margin-top:6px">Registered office: <span class="ph">as filed with MCA</span></div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="sheet-foot"><span>murtihub.co.in · Redesign proposal</span><span>Home</span></div>
+</section>
+
+<!-- ============ 5. ABOUT ============ -->
+<section class="sheet" style="page: p5">
+  <div class="sheet-head">
+    <div>
+      <div class="sheet-kicker">04 · ABOUT</div>
+      <h2 class="sheet-title">About page</h2>
+      <p class="sheet-sub">murtihub.co.in/about</p>
+    </div>
+    <ul class="changes">
+      <li><span class="n">1</span><b>Plain overview</b> replaces “Digital Sovereignty”: who we are, since when, for whom.</li>
+      <li><span class="n">2</span><b>At-a-glance table</b> pulled from the Company record, so both pages always match.</li>
+      <li><span class="n">3</span><b>Milestones</b> timeline with dates you can document.</li>
+      <li><span class="n">4</span><b>Team strength</b> by function, with an “as of” date (payroll/EPFO backed).</li>
+      <li><span class="n">5</span><b>Leadership</b> moves here, with designations as filed with MCA.</li>
+      <li><span class="n">6</span><b>Values in three plain lines</b> instead of the pinned 4-stage scroll.</li>
+    </ul>
+  </div>
+  <div class="browser">
+    <div class="browser-bar"><i></i><i></i><i></i><span class="url">https://murtihub.co.in/about</span></div>
+    <div class="site">
+      <nav class="nav"><div class="wrap"><div class="brand"><img src="../public/images/MHLOGO.png" alt="" /><div class="brand-name">MurtiHub Technologies<small>LLP · AI &amp; SOFTWARE</small></div></div><ul><li class="on">About</li><li>Services</li><li>Projects</li><li>Company</li><li>Compliance</li><li>Contact</li></ul><div class="right"><span class="lang"><b>EN</b> · हिंदी</span><span class="btn btn-primary">Request a proposal</span></div></div></nav>
+
+      <section class="section rel" style="padding-top:80px">
+        <span class="pin" style="left:22px;top:120px">1</span>
+        <span class="pin" style="right:22px;top:120px">2</span>
+        <div class="wrap" style="display:grid;grid-template-columns:1.3fr 1fr;gap:72px">
+          <div>
+            <div class="eyebrow" style="margin-bottom:18px">About us</div>
+            <h1 class="h1" style="font-size:54px">A partner-led technology firm, built to be accountable.</h1>
+            <p class="lead" style="margin-top:26px">MurtiHub Technologies is a Limited Liability Partnership based in <span class="ph">City, State</span>, incorporated in <span class="ph">YYYY</span>. We build AI/ML solutions, web platforms and data systems, and we stay on to support them.</p>
+            <p class="body" style="margin-top:18px">Our work spans <span class="ph">sectors from project records</span>. We take on fewer projects than larger firms so that the partners stay directly involved, and we hand over source code, documentation and knowledge at the end of every engagement.</p>
+          </div>
+          <div class="facts" style="align-self:start">
+            <div class="facts-head"><span>At a glance</span><span class="small">From Company record</span></div>
+            <dl>
+              <div><dt>Legal name</dt><dd><span class="ph">MurtiHub Technologies LLP</span></dd></div>
+              <div><dt>Constitution</dt><dd>Limited Liability Partnership</dd></div>
+              <div><dt>Incorporated</dt><dd><span class="ph">DD Month YYYY</span></dd></div>
+              <div><dt>LLPIN</dt><dd style="font-family:var(--mono)"><span class="ph">AAA-0000</span></dd></div>
+              <div><dt>MSME status</dt><dd><span class="ph">Micro</span> · Udyam registered</dd></div>
+              <div><dt>Team strength</dt><dd><span class="ph">00</span> (as of Dec 2026)</dd></div>
+              <div><dt>Headquarters</dt><dd><span class="ph">City, State</span></dd></div>
+            </dl>
+            <div class="facts-foot"><span class="tlink arrow">Full statutory details </span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section rel" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+        <span class="pin" style="left:22px;top:96px">3</span>
+        <div class="wrap split">
+          <div><div class="eyebrow" style="margin-bottom:16px">Our journey</div><h2 class="h2">Milestones.</h2><p class="body" style="margin-top:16px">Each entry is backed by a certificate, order or filing.</p></div>
+          <ol class="tl">
+            <li><span><span class="ph">YYYY</span></span><div><b>Incorporated as an LLP</b><p>Registered with the Ministry of Corporate Affairs.</p></div></li>
+            <li><span><span class="ph">YYYY</span></span><div><b>Udyam (MSME) registration</b><p>Registered as a <span class="ph">Micro</span> enterprise.</p></div></li>
+            <li><span><span class="ph">YYYY</span></span><div><b>First enterprise platform delivered</b><p>Unisolutions International, telecom solutions platform.</p></div></li>
+            <li><span><span class="ph">YYYY</span></span><div><b>Registered on GeM</b><p>Seller / service provider for AI and software services.</p></div></li>
+            <li><span>2026</span><div><b>AI/ML practice for public sector</b><p>Hindi and English AI solutions for government and PSU buyers.</p></div></li>
+          </ol>
+        </div>
+        <style>
+          .tl{list-style:none;border-left:2px solid var(--line)}
+          .tl li{display:grid;grid-template-columns:120px 1fr;gap:20px;padding:0 0 26px 28px;position:relative}
+          .tl li::before{content:'';position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}
+          .tl span{font:600 15px var(--mono);color:var(--blue)}
+          .tl b{font:600 19px var(--serif)}
+          .tl p{font-size:15px;color:var(--muted);margin-top:4px;line-height:1.5}
+        </style>
+      </section>
+
+      <section class="section rel">
+        <span class="pin" style="left:22px;top:96px">4</span>
+        <div class="wrap">
+          <div class="eyebrow" style="margin-bottom:16px">Our team</div>
+          <h2 class="h2">People behind the work.</h2>
+          <div style="display:grid;grid-template-columns:1.2fr repeat(5,1fr);gap:14px;margin-top:40px">
+            <div class="tm tm-total"><b><span class="ph" style="font-size:34px;background:rgba(252,241,216,.15);color:#F0CF86">00</span></b><span>Total team · as of Dec 2026</span></div>
+            <div class="tm"><b><span class="ph" style="font-size:26px">0</span></b><span>AI / ML engineers</span></div>
+            <div class="tm"><b><span class="ph" style="font-size:26px">0</span></b><span>Software developers</span></div>
+            <div class="tm"><b><span class="ph" style="font-size:26px">0</span></b><span>Data &amp; analytics</span></div>
+            <div class="tm"><b><span class="ph" style="font-size:26px">0</span></b><span>QA &amp; DevOps</span></div>
+            <div class="tm"><b><span class="ph" style="font-size:26px">0</span></b><span>Project management</span></div>
+          </div>
+        </div>
+        <style>.tm{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px}.tm b{display:block;margin-bottom:12px}.tm span{font-size:14px;color:var(--muted);line-height:1.4;display:block}.tm-total{background:var(--ink);border-color:var(--ink)}.tm-total span{color:#B8C1D3}</style>
+      </section>
+
+      <section class="section rel" style="background:#fff;border-top:1px solid var(--line);padding-bottom:88px">
+        <span class="pin" style="left:22px;top:96px">5</span>
+        <span class="pin" style="left:22px;top:520px">6</span>
+        <div class="wrap">
+          <div class="eyebrow" style="margin-bottom:16px">Leadership</div>
+          <h2 class="h2">Designated partners.</h2>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:40px">
+            <div class="ldr"><img src="https://res.cloudinary.com/txyaqhdq/image/upload/v1792244610/murtihub/leadership/whatsapp_image_2026-09-29_at_7_29_19_pm_1792244608340.jpg" alt="" /><div><b>Mrs. Rammurti Katiyar</b><span>Designated Partner · Governance &amp; Strategy</span><p>Sets the firm’s standard of service: every client relationship is treated as a trust, handled with respect and care.</p><small>DPIN <span class="ph">00000000</span></small></div></div>
+            <div class="ldr"><img src="https://res.cloudinary.com/txyaqhdq/image/upload/v1792151937/murtihub/leadership/whatsapp_image_2026-09-29_at_7_25_08_pm_1792151937484.jpg" alt="" /><div><b>Mrs. Divya Katiyar</b><span>Partner · Sales, Product &amp; Engineering</span><p>Leads product and delivery: turning a client’s problem into a working system, with the outcome in focus.</p><small>DPIN <span class="ph">00000000</span></small></div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:72px;border-top:2px solid var(--ink);padding-top:28px">
+            <div><b style="font:600 20px var(--serif)">Say only what we can show.</b><p class="small" style="margin-top:8px;font-size:15px">Every figure and claim on this site has a document behind it.</p></div>
+            <div><b style="font:600 20px var(--serif)">You own what we build.</b><p class="small" style="margin-top:8px;font-size:15px">Source code, documentation and knowledge transfer at handover.</p></div>
+            <div><b style="font:600 20px var(--serif)">Partners stay involved.</b><p class="small" style="margin-top:8px;font-size:15px">A partner is accountable for every engagement, start to finish.</p></div>
+          </div>
+        </div>
+        <style>.ldr{display:grid;grid-template-columns:170px 1fr;gap:26px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px}.ldr img{width:170px;height:200px;object-fit:cover;border-radius:8px;object-position:top}.ldr b{font:600 22px var(--serif);display:block}.ldr span{font:500 13px var(--mono);color:var(--blue);display:block;margin:6px 0 12px}.ldr p{font-size:15px;line-height:1.6;color:var(--ink-2)}.ldr small{display:block;margin-top:12px;font:12.5px var(--mono);color:var(--muted)}</style>
+      </section>
+    </div>
+  </div>
+  <div class="sheet-foot"><span>murtihub.co.in · Redesign proposal</span><span>About</span></div>
+</section>
+
+<!-- ============ 6. SERVICES ============ -->
+<section class="sheet" style="page: p6">
+  <div class="sheet-head">
+    <div>
+      <div class="sheet-kicker">05 · SERVICES</div>
+      <h2 class="sheet-title">Services page</h2>
+      <p class="sheet-sub">murtihub.co.in/services</p>
+    </div>
+    <ul class="changes">
+      <li><span class="n">1</span><b>Services mapped to how tenders are written</b>: development, integration with pre-built modules, support.</li>
+      <li><span class="n">2</span><b>Each service lists capabilities and technologies</b>, so it can be matched to a scope of work.</li>
+      <li><span class="n">3</span><b>Delivery models</b>: language, deployment, engagement and security, in one block.</li>
+      <li><span class="n">4</span><b>Four-step process</b> with what the client receives at each step.</li>
+    </ul>
+  </div>
+  <div class="browser">
+    <div class="browser-bar"><i></i><i></i><i></i><span class="url">https://murtihub.co.in/services</span></div>
+    <div class="site">
+      <nav class="nav"><div class="wrap"><div class="brand"><img src="../public/images/MHLOGO.png" alt="" /><div class="brand-name">MurtiHub Technologies<small>LLP · AI &amp; SOFTWARE</small></div></div><ul><li>About</li><li class="on">Services</li><li>Projects</li><li>Company</li><li>Compliance</li><li>Contact</li></ul><div class="right"><span class="lang"><b>EN</b> · हिंदी</span><span class="btn btn-primary">Request a proposal</span></div></div></nav>
+
+      <section style="padding:80px 0 56px">
+        <div class="wrap">
+          <div class="eyebrow" style="margin-bottom:18px">Services</div>
+          <h1 class="h1" style="font-size:54px;max-width:24ch">AI/ML development, integration and support.</h1>
+          <p class="lead" style="margin-top:22px">Six services, each delivered on-premise or on cloud, in Hindi and English, with a support contract after go-live.</p>
+        </div>
+      </section>
+
+      <section class="rel" style="padding-bottom:40px">
+        <span class="pin" style="left:22px;top:20px">1</span>
+        <span class="pin" style="right:22px;top:20px">2</span>
+        <div class="wrap">
+          <article class="svc">
+            <div><span class="svc-n">01</span><h3 class="h3" style="font-size:28px">AI / ML solution development</h3><p class="body" style="margin-top:14px">Data assessment to production: preparation, model training, evaluation against agreed metrics, deployment, monitoring and retraining.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px"><span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">scikit-learn</span><span class="tag">FastAPI</span></div></div>
+            <ul><li>Data assessment, cleaning and labelling</li><li>Model training, fine-tuning and evaluation</li><li>Deployment as secure, documented APIs</li><li>Monitoring, drift detection and retraining</li></ul>
+          </article>
+          <article class="svc">
+            <div><span class="svc-n">02</span><h3 class="h3" style="font-size:28px">Generative AI &amp; Indic language AI</h3><p class="body" style="margin-top:14px">Help-desk assistants and document Q&amp;A over an organisation’s own policies, with summarisation and translation, deployable on-premise.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px"><span class="tag">LLMs</span><span class="tag">RAG</span><span class="tag">Vector DB</span><span class="tag">Hindi / English</span></div></div>
+            <ul><li>Hindi and English input and output</li><li>Retrieval over internal documents</li><li>Open-weight models for on-premise use</li><li>Guardrails, audit logging, human review</li></ul>
+          </article>
+          <article class="svc">
+            <div><span class="svc-n">03</span><h3 class="h3" style="font-size:28px">Document AI &amp; intelligent OCR</h3><p class="body" style="margin-top:14px">Classify scanned documents, extract fields, validate them against rules and push them into existing systems.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px"><span class="tag">OCR</span><span class="tag">Computer vision</span><span class="tag">Workflow</span></div></div>
+            <ul><li>Bilingual OCR for printed documents</li><li>Field extraction and validation rules</li><li>Verification queue for low-confidence results</li><li>Integration with databases and ERPs</li></ul>
+          </article>
+          <div class="small" style="padding:18px 0;font-family:var(--mono)">+ 04 AI integration · 05 Web, mobile &amp; data platforms · 06 Support, AMC &amp; on-site resources</div>
+        </div>
+        <style>.svc{display:grid;grid-template-columns:1.3fr 1fr;gap:64px;padding:40px 0;border-top:1px solid var(--line)}.svc-n{font:500 14px var(--mono);color:var(--blue);display:block;margin-bottom:12px}.svc ul{list-style:none;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 24px}.svc li{padding:12px 0 12px 26px;border-bottom:1px dashed var(--line);font-size:15px;position:relative}.svc li:last-child{border-bottom:0}.svc li::before{content:'✓';position:absolute;left:0;color:var(--blue);font-weight:600}</style>
+      </section>
+
+      <section class="section rel" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+        <span class="pin" style="left:22px;top:96px">3</span>
+        <div class="wrap">
+          <div class="eyebrow" style="margin-bottom:16px">Delivery models</div>
+          <h2 class="h2">How we deliver for government and enterprise.</h2>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:40px;border-top:2px solid var(--ink)">
+            <div class="dm"><b>Language</b><p>Hindi and English input and output</p><p>Bilingual interfaces and reports</p><p>More Indian languages on request</p></div>
+            <div class="dm"><b>Deployment</b><p>On-premise, client data centre</p><p>MeitY-empanelled cloud</p><p>Hybrid, data stays in India</p></div>
+            <div class="dm"><b>Engagement</b><p>Fixed-scope, milestone-based</p><p>On-site resources at client office</p><p>Annual maintenance (AMC)</p></div>
+            <div class="dm"><b>Security</b><p>Code review on every change</p><p>Role-based access, audit logs</p><p>Third-party audit before go-live</p></div>
+          </div>
+        </div>
+        <style>.dm{padding:26px 26px 0 0}.dm b{display:block;font:600 20px var(--serif);margin-bottom:14px}.dm p{font-size:15px;color:var(--ink-2);padding:8px 0;border-bottom:1px dashed var(--line);line-height:1.45}</style>
+      </section>
+
+      <section class="section rel">
+        <span class="pin" style="left:22px;top:96px">4</span>
+        <div class="wrap">
+          <div class="eyebrow" style="margin-bottom:16px">Process</div>
+          <h2 class="h2">Four steps, each with a deliverable.</h2>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px">
+            <div class="st"><span>01 · Discover</span><b>Requirement study</b><p>You receive: scope document, data assessment, success metrics.</p></div>
+            <div class="st"><span>02 · Build</span><b>Develop &amp; test</b><p>You receive: working builds every 2 weeks, test reports.</p></div>
+            <div class="st"><span>03 · Deploy</span><b>Go-live</b><p>You receive: deployed system, security audit support, user training.</p></div>
+            <div class="st"><span>04 · Support</span><b>Run &amp; improve</b><p>You receive: AMC with response times, retraining, monthly reports.</p></div>
+          </div>
+        </div>
+        <style>.st{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px}.st span{font:600 12.5px var(--mono);color:var(--blue);letter-spacing:.04em}.st b{display:block;font:600 20px var(--serif);margin:12px 0 10px}.st p{font-size:14.5px;line-height:1.55;color:var(--muted)}</style>
+      </section>
+    </div>
+  </div>
+  <div class="sheet-foot"><span>murtihub.co.in · Redesign proposal</span><span>Services</span></div>
+</section>
+
+<!-- ============ 7. COMPANY + COMPLIANCE ============ -->
+<section class="sheet" style="page: p7">
+  <div class="sheet-head">
+    <div>
+      <div class="sheet-kicker">06 · COMPANY &amp; COMPLIANCE</div>
+      <h2 class="sheet-title">Company information and compliance</h2>
+      <p class="sheet-sub">murtihub.co.in/company · /compliance</p>
+    </div>
+    <ul class="changes">
+      <li><span class="n">1</span><b>Statutory record laid out like a document</b>: easy to cross-check against the bid.</li>
+      <li><span class="n">2</span><b>“Verify on MCA”</b> link next to the LLPIN.</li>
+      <li><span class="n">3</span><b>Documents available on request</b>, listed by name, so evaluators know what they can ask for.</li>
+      <li><span class="n">4</span><b>Certifications shown only when held</b>: number, issuer, validity, scope.</li>
+      <li><span class="n">5</span><b>Policy statements</b>: DPDP Act, data residency, Make in India, labour law, integrity pact.</li>
+    </ul>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:0 64px">
+    <div class="browser" style="margin:0">
+      <div class="browser-bar"><i></i><i></i><i></i><span class="url" style="flex-basis:260px">murtihub.co.in/company</span></div>
+      <div class="site" style="padding:48px 40px 56px">
+        <div class="eyebrow" style="margin-bottom:14px">Company information</div>
+        <h1 class="h2" style="font-size:38px">MurtiHub Technologies LLP</h1>
+        <p class="body" style="margin-top:12px;font-size:15px">Registration, tax and statutory details. Copies of every document are available on request.</p>
+        <div class="facts rel" style="margin-top:28px">
+          <span class="pin" style="left:-36px;top:14px">1</span>
+          <div class="facts-head"><span>Legal identity</span></div>
+          <dl>
+            <div><dt>Legal name</dt><dd><span class="ph">As on LLP certificate</span></dd></div>
+            <div><dt>Constitution</dt><dd>LLP (LLP Act, 2008)</dd></div>
+            <div><dt>LLPIN</dt><dd style="font-family:var(--mono)"><span class="ph">AAA-0000</span></dd></div>
+            <div><dt>Incorporated</dt><dd><span class="ph">DD Month YYYY</span></dd></div>
+            <div><dt>ROC</dt><dd><span class="ph">ROC name</span></dd></div>
+          </dl>
+          <div class="facts-foot rel"><span class="pin" style="left:-36px;top:8px">2</span><span class="tlink arrow">Verify LLPIN on MCA master data </span></div>
+        </div>
+        <div class="facts" style="margin-top:18px">
+          <div class="facts-head"><span>Tax · MSME · procurement</span></div>
+          <dl>
+            <div><dt>GSTIN</dt><dd style="font-family:var(--mono)"><span class="ph">00XXXXX0000X0Z0</span></dd></div>
+            <div><dt>PAN</dt><dd style="font-family:var(--mono)"><span class="ph">XXXXX0000X</span></dd></div>
+            <div><dt>Udyam</dt><dd style="font-family:var(--mono)"><span class="ph">UDYAM-XX-00-0000000</span></dd></div>
+            <div><dt>DPIIT Startup</dt><dd><span class="ph">If recognised</span></dd></div>
+            <div><dt>GeM Seller ID</dt><dd style="font-family:var(--mono)"><span class="ph">GEM ID</span></dd></div>
+          </dl>
+        </div>
+        <div class="facts" style="margin-top:18px">
+          <div class="facts-head"><span>Designated partners</span></div>
+          <dl>
+            <div><dt>Mrs. Rammurti Katiyar</dt><dd>Designated Partner · DPIN <span class="ph">00000000</span></dd></div>
+            <div><dt>Mrs. Divya Katiyar</dt><dd>Partner · DPIN <span class="ph">00000000</span></dd></div>
+          </dl>
+        </div>
+        <div class="rel" style="margin-top:24px;background:var(--paper-2);border-radius:10px;padding:20px 22px">
+          <span class="pin" style="left:-36px;top:16px">3</span>
+          <b style="font:600 15px var(--sans)">Available on request</b>
+          <p class="small" style="margin-top:8px;font-size:14px;line-height:1.7">LLP incorporation certificate · LLP agreement · GST registration · PAN · Udyam certificate · CA turnover certificate (last 3 FY) · Work orders &amp; completion certificates · Non-blacklisting undertaking</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="browser" style="margin:0">
+      <div class="browser-bar"><i></i><i></i><i></i><span class="url" style="flex-basis:260px">murtihub.co.in/compliance</span></div>
+      <div class="site" style="padding:48px 40px 56px">
+        <div class="eyebrow" style="margin-bottom:14px">Certifications &amp; compliance</div>
+        <h1 class="h2" style="font-size:38px">Standards we hold ourselves to.</h1>
+        <div class="rel" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px">
+          <span class="pin" style="left:-36px;top:14px">4</span>
+          <div class="cert"><b>Udyam (MSME)</b><dl><div><dt>No.</dt><dd><span class="ph">UDYAM-…</span></dd></div><div><dt>Category</dt><dd><span class="ph">Micro</span></dd></div></dl></div>
+          <div class="cert"><b>GeM registration</b><dl><div><dt>Seller ID</dt><dd><span class="ph">GEM ID</span></dd></div><div><dt>Category</dt><dd><span class="ph">GeM category</span></dd></div></dl></div>
+          <div class="cert cert-off"><b>ISO/IEC 27001</b><p class="small">Shown only once certified by an accredited body.</p></div>
+          <div class="cert cert-off"><b>ISO 9001 · CMMI</b><p class="small">Shown only once certified / appraised.</p></div>
+        </div>
+        <div class="rel" style="margin-top:32px">
+          <span class="pin" style="left:-36px;top:4px">5</span>
+          <div class="eyebrow" style="margin-bottom:6px">Policies &amp; commitments</div>
+          <div class="pol"><b>Data protection</b><p>Client data used only for the engagement; compliant with the DPDP Act, 2023 and IT Act, 2000.</p></div>
+          <div class="pol"><b>Data residency</b><p>Data and models hosted in India: on-premise or with MeitY-empanelled cloud providers.</p></div>
+          <div class="pol"><b>Make in India</b><p>Services designed, developed and delivered by our team in India.</p></div>
+          <div class="pol"><b>Labour law</b><p>Compliance with the Code on Wages and Code on Social Security for all staff, including on-site.</p></div>
+          <div class="pol"><b>Integrity</b><p>Fair business practice; ready to sign an Integrity Pact where the buyer requires it.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <style>.cert{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}.cert b{font:600 17px var(--serif);display:block;margin-bottom:10px}.cert dl div{display:grid;grid-template-columns:70px 1fr;font-size:13.5px;padding:4px 0}.cert dt{color:var(--muted)}.cert-off{background:transparent;border-style:dashed;opacity:.75}.pol{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}.pol b{font:600 16px var(--serif)}.pol p{font-size:14.5px;line-height:1.55;color:var(--ink-2)}</style>
+  <div class="sheet-foot"><span>murtihub.co.in · Redesign proposal</span><span>Company &amp; Compliance</span></div>
+</section>
+
+<!-- ============ 8. MOBILE + HINDI ============ -->
+<section class="sheet" style="page: p8">
+  <div class="sheet-head">
+    <div>
+      <div class="sheet-kicker">07 · MOBILE &amp; HINDI</div>
+      <h2 class="sheet-title">On a phone, and in Hindi.</h2>
+      <p class="sheet-sub">Many evaluators open vendor links on a phone first.</p>
+    </div>
+    <ul class="changes">
+      <li><span class="n">1</span><b>Registration panel stays near the top</b> on mobile, right after the headline.</li>
+      <li><span class="n">2</span><b>Hindi version</b> uses the same layout and matching Devanagari type; translated by a person, not machine-only.</li>
+      <li><span class="n">3</span><b>Large tap targets</b> and a sticky “Contact” button on mobile.</li>
+    </ul>
+  </div>
+  <div style="display:flex;justify-content:center;gap:56px;padding:8px 64px 0">
+    <div class="phone"><div class="site">
+      <div class="pnav"><img src="../public/images/MHLOGO.png" alt="" /><b>MurtiHub</b><span>☰</span></div>
+      <div style="padding:30px 22px 24px">
+        <div class="eyebrow" style="font-size:10.5px;margin-bottom:14px">AI · ML · Software</div>
+        <div style="font:600 32px/1.08 var(--serif);letter-spacing:-.02em">AI and software systems for government, PSUs and enterprises.</div>
+        <p style="font-size:15px;line-height:1.55;color:var(--ink-2);margin-top:14px">In Hindi and English, on-premise or government cloud.</p>
+        <span class="btn btn-primary" style="margin-top:20px;width:100%;justify-content:center">See our services</span>
+      </div>
+      <div class="facts rel" style="margin:0 16px"><span class="pin" style="right:-10px;top:-10px">1</span>
+        <div class="facts-head" style="padding:12px 16px"><span>Registered entity</span></div>
+        <dl style="padding:2px 16px 4px"><div style="grid-template-columns:100px 1fr;font-size:13px"><dt>LLPIN</dt><dd><span class="ph">AAA-0000</span></dd></div><div style="grid-template-columns:100px 1fr;font-size:13px"><dt>GSTIN</dt><dd><span class="ph">00XX…0Z0</span></dd></div><div style="grid-template-columns:100px 1fr;font-size:13px"><dt>Udyam</dt><dd><span class="ph">UDYAM-…</span></dd></div></dl>
+      </div>
+    </div></div>
+
+    <div class="phone"><div class="site">
+      <div class="pnav"><img src="../public/images/MHLOGO.png" alt="" /><b style="font-family:var(--hi)">मूर्तिहब</b><span>☰</span></div>
+      <div class="rel" style="padding:30px 22px 24px;font-family:var(--hi)"><span class="pin" style="right:12px;top:12px">2</span>
+        <div style="font:600 11px var(--hi);color:var(--blue);margin-bottom:14px;letter-spacing:.02em">एआई · मशीन लर्निंग · सॉफ़्टवेयर</div>
+        <div style="font:600 29px/1.3 var(--hi)">सरकार, सार्वजनिक उपक्रमों और उद्यमों के लिए एआई और सॉफ़्टवेयर समाधान।</div>
+        <p style="font:400 15.5px/1.7 var(--hi);color:var(--ink-2);margin-top:14px">हिंदी और अंग्रेज़ी में, ऑन-प्रिमाइस या सरकारी क्लाउड पर, ज़रूरत हो तो ऑन-साइट टीम के साथ।</p>
+        <span class="btn btn-primary" style="margin-top:20px;width:100%;justify-content:center;font-family:var(--hi)">हमारी सेवाएँ देखें</span>
+        <span class="btn btn-line" style="margin-top:10px;width:100%;justify-content:center;font-family:var(--hi)">कंपनी प्रोफ़ाइल डाउनलोड करें</span>
+      </div>
+    </div></div>
+
+    <div class="phone"><div class="site">
+      <div class="pnav"><img src="../public/images/MHLOGO.png" alt="" /><b>MurtiHub</b><span>☰</span></div>
+      <div style="padding:26px 22px">
+        <div class="eyebrow" style="font-size:10.5px;margin-bottom:12px">Services</div>
+        <div style="font:600 26px/1.15 var(--serif)">What we deliver.</div>
+        <div style="margin-top:16px">
+          <div class="mi"><span>01</span>AI / ML solution development</div>
+          <div class="mi"><span>02</span>Generative AI &amp; Indic language AI</div>
+          <div class="mi"><span>03</span>Document AI &amp; intelligent OCR</div>
+          <div class="mi"><span>04</span>AI integration with existing systems</div>
+          <div class="mi"><span>05</span>Web, mobile &amp; data platforms</div>
+          <div class="mi"><span>06</span>Support, AMC &amp; on-site resources</div>
+        </div>
+      </div>
+      <div class="rel" style="position:absolute;left:16px;right:16px;bottom:18px"><span class="pin" style="right:-10px;top:-12px">3</span><span class="btn btn-blue" style="width:100%;justify-content:center">Contact us</span></div>
+    </div></div>
+  </div>
+  <style>
+    .phone{width:340px;height:700px;border-radius:44px;background:#0E1B33;padding:12px;box-shadow:0 30px 60px -20px rgba(14,27,51,.45)}
+    .phone>.site{height:100%;border-radius:34px;overflow:hidden;position:relative}
+    .pnav{height:60px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--line);margin-top:14px}
+    .pnav img{width:28px;height:28px;object-fit:contain}.pnav b{font:600 15px var(--sans)}.pnav span{margin-left:auto;font-size:20px}
+    .mi{display:grid;grid-template-columns:34px 1fr;padding:13px 0;border-top:1px solid var(--line);font:600 15px var(--serif)}
+    .mi span{font:500 12px var(--mono);color:var(--blue);padding-top:3px}
+  </style>
+  <div class="sheet-foot" style="padding-top:44px"><span>murtihub.co.in · Redesign proposal</span><span>Mobile &amp; Hindi</span></div>
+</section>
+
+<!-- ============ 9. NEXT STEPS ============ -->
+<section class="sheet" style="page: p9">
+  <div class="cover" style="height:auto;min-height:900px;background:var(--paper);color:var(--ink)">
+    <div class="top" style="color:var(--muted)"><span>MURTIHUB TECHNOLOGIES</span><span>08 · NEXT STEPS</span></div>
+    <h1 style="color:var(--ink);font-size:64px;margin-top:64px;max-width:20ch">What happens after you approve.</h1>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:0 64px;margin-top:48px">
+      <div class="ns"><span>1</span><div><b>You confirm the direction</b><p>Approve or change the look, page list and copy tone in this PDF.</p></div></div>
+      <div class="ns"><span>2</span><div><b>You fill in the amber values</b><p>LLPIN, GSTIN, Udyam, GeM ID, incorporation date, team size, partner DPINs and project details, from official documents, via Admin Studio. CA support is useful for turnover and MSME data.</p></div></div>
+      <div class="ns"><span>3</span><div><b>We rebuild the theme</b><p>New fonts, colours, navigation, home layout and page templates on the existing React + CMS stack. The admin editors built earlier keep working.</p></div></div>
+      <div class="ns"><span>4</span><div><b>Hindi pages</b><p>Home, About, Services, Company in Hindi. Machine translation gives a first draft; a person checks it before publishing.</p></div></div>
+      <div class="ns"><span>5</span><div><b>Review on a test link</b><p>You review the full site before it replaces the live one.</p></div></div>
+      <div class="ns"><span>6</span><div><b>Go live</b><p>Deploy, submit the sitemap to Google, and share the link in bids.</p></div></div>
+    </div>
+    <div style="margin-top:auto;padding-top:40px;border-top:1px solid var(--line);font:13px var(--mono);color:var(--muted)">Nothing in this PDF is published. Amber values are placeholders and must not appear on the live site.</div>
+  </div>
+  <style>.ns{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:22px 0;border-top:1px solid var(--line)}.ns span{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font:600 14px/32px var(--mono);text-align:center}.ns b{font:600 21px var(--serif)}.ns p{font-size:15.5px;line-height:1.6;color:var(--ink-2);margin-top:6px}</style>
+</section>
+
+</body>
+</html>

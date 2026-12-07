@@ -1,0 +1,532 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// ==========================================================================
+// SERVICES HERO — copy on the left, an auto-sliding 3D card carousel on a
+// glowing podium on the right.
+// ==========================================================================
+
+.svc-hero {
+  --autoplay: 3200ms;
+
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(7.5rem, 14vh, 9.5rem) 0 clamp(3rem, 6vw, 5rem);
+  background:
+    radial-gradient(ellipse 55% 65% at 78% 45%, var(--mh-accent-soft), transparent 70%),
+    linear-gradient(180deg, var(--mh-bg-2) 0%, var(--mh-bg) 100%);
+}
+
+// ── Background: sweeping arc, glow and a drifting dot field ─────────────────
+.svc-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.svc-hero-arc {
+  position: absolute;
+  top: 10%;
+  left: 42%;
+  width: 95vw;
+  max-width: 1500px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  border-top-color: color-mix(in srgb, var(--mh-accent) 85%, transparent);
+  rotate: -28deg;
+  filter: drop-shadow(0 0 10px var(--mh-accent)) drop-shadow(0 0 28px var(--mh-glow));
+  opacity: 0.75;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 25%, #000 70%, transparent 100%);
+  animation: svcArcIn 1.6s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.svc-hero-glow {
+  position: absolute;
+  right: 8%;
+  top: 30%;
+  width: 46vw;
+  max-width: 720px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--mh-glow), transparent);
+  opacity: 0.8;
+}
+
+.svc-hero-dots {
+  position: absolute;
+  right: -5%;
+  bottom: -10%;
+  width: 75%;
+  height: 55%;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--mh-accent) 70%, transparent) 1px, transparent 1.6px);
+  background-size: 11px 11px;
+  mask-image: radial-gradient(ellipse 70% 60% at 70% 100%, #000 10%, transparent 70%);
+  opacity: 0.55;
+  animation: svcDotsDrift 18s linear infinite;
+}
+
+@keyframes svcArcIn {
+  from {
+    opacity: 0;
+    rotate: -60deg;
+  }
+}
+
+@keyframes svcDotsDrift {
+  to {
+    background-position: 110px -44px;
+  }
+}
+
+// ── Layout ──────────────────────────────────────────────────────────────────
+.svc-hero-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 3rem);
+
+  @media (max-width: 1023px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ── Copy ────────────────────────────────────────────────────────────────────
+.svc-hero-copy > * {
+  animation: svcFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@for $i from 1 through 7 {
+  .svc-hero-copy > :nth-child(#{$i}) {
+    animation-delay: #{0.05 + $i * 0.08}s;
+  }
+}
+
+@keyframes svcFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
+.svc-hero-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1.6rem;
+  font-size: 0.85rem;
+  color: var(--mh-muted);
+
+  a {
+    color: var(--mh-muted);
+    transition: color $transition-fast;
+
+    &:hover {
+      color: var(--mh-accent-ink);
+    }
+  }
+
+  span[aria-current] {
+    color: var(--mh-ink);
+  }
+}
+
+.svc-hero-eyebrow {
+  @include eyebrow;
+  margin-bottom: 1rem;
+}
+
+.svc-hero-title {
+  @include display-heading;
+  font-size: clamp(3rem, 6.4vw, 5.6rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+
+  em {
+    font-style: italic;
+    @include gradient-text;
+    padding-right: 0.06em;
+  }
+}
+
+.svc-hero-desc {
+  margin-top: 1.5rem;
+  max-width: 36rem;
+  font-size: clamp(1.02rem, 1.25vw, 1.15rem);
+  line-height: 1.7;
+  color: var(--mh-muted);
+}
+
+.svc-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 2rem;
+}
+
+.svc-hero-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.2rem;
+  padding: 0 1.5rem 0 0.75rem;
+  border-radius: $radius-pill;
+  border: 1px solid var(--mh-border-strong);
+  color: var(--mh-ink);
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition:
+    border-color $transition-fast,
+    background $transition-fast,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:hover {
+    border-color: var(--mh-accent);
+    background: var(--mh-accent-soft);
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.svc-hero-ghost-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  transition: background $transition-fast, color $transition-fast;
+
+  svg {
+    margin-left: 2px;
+  }
+
+  .svc-hero-ghost:hover & {
+    background: var(--mh-accent);
+    border-color: var(--mh-accent);
+    color: #fff;
+  }
+}
+
+// ── Carousel stage ──────────────────────────────────────────────────────────
+.svc-stage {
+  --w: clamp(180px, 15vw, 252px);
+  --h: calc(var(--w) * 1.42);
+
+  position: relative;
+  height: calc(var(--h) + 9rem);
+  perspective: 1400px;
+  outline: none;
+  animation: svcStageIn 1.2s 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  &:focus-visible {
+    @include focus-ring;
+    border-radius: 24px;
+  }
+
+  @media (max-width: 1023px) {
+    --w: clamp(170px, 42vw, 240px);
+    margin-top: 1rem;
+  }
+}
+
+@keyframes svcStageIn {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.94);
+  }
+}
+
+.svc-deck {
+  position: absolute;
+  left: 50%;
+  top: 1rem;
+  width: var(--w);
+  height: var(--h);
+  margin-left: calc(var(--w) / -2);
+  transform-style: preserve-3d;
+}
+
+// ── Cards ───────────────────────────────────────────────────────────────────
+.svc-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1.4rem 1.3rem 1.6rem;
+  border-radius: 22px;
+  border: 1px solid rgba(120, 170, 255, 0.35);
+  background:
+    linear-gradient(160deg, rgba(58, 130, 255, 0.35) 0%, rgba(10, 30, 80, 0.2) 45%, rgba(4, 12, 34, 0.6) 100%),
+    linear-gradient(180deg, #0c2766 0%, #071741 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 30px 60px -28px rgba(2, 8, 30, 0.9);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  opacity: var(--op);
+  transform: translateX(calc(var(--x) * var(--w))) translateZ(calc(var(--s) * 120px - 120px)) rotateY(calc(var(--o) * 14deg))
+    scale(var(--s));
+  transition:
+    transform 0.9s cubic-bezier(0.65, 0, 0.25, 1),
+    opacity 0.9s ease,
+    border-color 0.6s ease,
+    box-shadow 0.6s ease;
+
+  // a card that wraps around jumps into place and only fades in
+  &.is-wrap {
+    transition: opacity 0.9s ease;
+  }
+
+  &[aria-hidden='true'] {
+    pointer-events: none;
+  }
+
+  &:hover:not(.is-active) {
+    border-color: rgba(140, 185, 255, 0.7);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+
+  &.is-active {
+    border-color: rgba(150, 195, 255, 0.85);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 0 0 1px rgba(58, 130, 255, 0.5),
+      0 0 40px -4px rgba(58, 130, 255, 0.75),
+      0 40px 70px -30px rgba(2, 8, 30, 0.9);
+  }
+}
+
+// diagonal light sweep across the active card
+.svc-card-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.16) 50%, transparent 65%);
+  translate: -120% 0;
+  pointer-events: none;
+
+  .svc-card.is-active & {
+    animation: svcSheen 1.4s 0.5s ease both;
+  }
+}
+
+@keyframes svcSheen {
+  to {
+    translate: 120% 0;
+  }
+}
+
+.svc-card-icon {
+  position: absolute;
+  top: 11%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 36%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 22%;
+  background: linear-gradient(160deg, rgba(110, 165, 255, 0.45), rgba(30, 80, 200, 0.25));
+  border: 1px solid rgba(160, 200, 255, 0.5);
+  box-shadow: 0 0 30px -4px rgba(58, 130, 255, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: #dbe8ff;
+  transition: scale 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  svg {
+    width: 50%;
+    height: 50%;
+    filter: drop-shadow(0 0 8px rgba(120, 175, 255, 0.9));
+  }
+
+  .svc-card.is-active & {
+    animation: svcFloat 4s ease-in-out infinite;
+  }
+}
+
+@keyframes svcFloat {
+  50% {
+    translate: -50% -8px;
+  }
+}
+
+.svc-card-title {
+  font-family: $font-display;
+  font-size: 1.22rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.svc-card-rule {
+  width: 1.6rem;
+  height: 2px;
+  margin-top: 0.8rem;
+  border-radius: 2px;
+  background: #5b9bff;
+  transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+
+  .svc-card.is-active & {
+    width: 3.2rem;
+  }
+}
+
+// blurb only on the centre card
+.svc-card-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-height: 0;
+  margin-top: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: rgba(225, 235, 255, 0.82);
+  opacity: 0;
+  transition:
+    max-height 0.7s ease,
+    margin-top 0.7s ease,
+    opacity 0.5s ease;
+
+  .svc-card.is-active & {
+    max-height: 3.1em;
+    margin-top: 0.8rem;
+    opacity: 1;
+    transition-delay: 0.35s;
+  }
+}
+
+// ── Podium ──────────────────────────────────────────────────────────────────
+.svc-podium {
+  position: absolute;
+  left: 50%;
+  top: calc(1rem + var(--h) - 2.2rem);
+  width: calc(var(--w) * 2.3);
+  translate: -50% 0;
+  pointer-events: none;
+
+  span {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    border-radius: 50%;
+  }
+
+  // top plate
+  span:nth-child(1) {
+    top: 0;
+    width: 70%;
+    height: 3.4rem;
+    background: radial-gradient(ellipse at 50% 40%, rgba(120, 180, 255, 0.55), rgba(20, 70, 190, 0.35) 60%, transparent 72%);
+    border: 1.5px solid rgba(120, 175, 255, 0.85);
+    box-shadow: 0 0 30px rgba(58, 130, 255, 0.8), inset 0 0 22px rgba(130, 185, 255, 0.6);
+  }
+
+  // middle ring
+  span:nth-child(2) {
+    top: 1.4rem;
+    width: 88%;
+    height: 4.2rem;
+    border: 1.5px solid rgba(80, 140, 255, 0.55);
+    background: radial-gradient(ellipse, rgba(30, 80, 200, 0.25), transparent 70%);
+    box-shadow: 0 0 24px rgba(58, 130, 255, 0.45);
+    animation: svcPulse 3.2s ease-in-out infinite;
+  }
+
+  // floor glow
+  span:nth-child(3) {
+    top: 2.6rem;
+    width: 100%;
+    height: 4.5rem;
+    background: radial-gradient(ellipse, rgba(58, 130, 255, 0.45), transparent 70%);
+    filter: blur(8px);
+  }
+}
+
+@keyframes svcPulse {
+  50% {
+    opacity: 0.55;
+    scale: 1.04;
+  }
+}
+
+// ── Dots with autoplay progress ─────────────────────────────────────────────
+.svc-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 0.4rem;
+  display: flex;
+  gap: 0.45rem;
+  translate: -50% 0;
+
+  button {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 99px;
+    overflow: hidden;
+    background: var(--mh-border-strong);
+    cursor: pointer;
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+
+    &.is-active {
+      width: 34px;
+      background: color-mix(in srgb, var(--mh-accent) 35%, transparent);
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    i {
+      position: absolute;
+      inset: 0;
+      background: var(--mh-accent);
+      transform-origin: left;
+      animation: svcProgress var(--autoplay) linear both;
+    }
+  }
+}
+
+@keyframes svcProgress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+// ── Small screens ───────────────────────────────────────────────────────────
+@media (max-width: 599px) {
+  .svc-card-title {
+    font-size: 1.12rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svc-hero-arc,
+  .svc-hero-dots,
+  .svc-hero-copy > *,
+  .svc-stage,
+  .svc-card-icon,
+  .svc-podium span,
+  .svc-card-sheen {
+    animation: none !important;
+  }
+
+  .svc-card {
+    transition: opacity 0.3s ease;
+  }
+}

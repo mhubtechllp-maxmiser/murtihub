@@ -1,101 +1,118 @@
 @use '../styles/variables' as *;
 @use '../styles/mixins' as *;
 
+.architecture-page-root {
+  background: var(--mh-bg);
+}
+
 .architecture-pillars-section {
-  padding: clamp(3.5rem, 6vw, 5.5rem) 0;
-  background-color: $color-bg;
+  padding: clamp(3rem, 6vw, 5rem) 0;
+}
 
-  .pillars-cards-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.75rem;
+.pillars-cards-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
 
-    @include respond-to(md) {
-      grid-template-columns: repeat(3, 1fr);
-    }
+  @include respond-to(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.arch-pillar-card {
+  @include card($radius-xl);
+  @include card-hover;
+  overflow: hidden;
+  padding: clamp(1.75rem, 3vw, 2.5rem);
+
+  .pillar-num {
+    display: inline-grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: $radius-sm;
+    background: var(--mh-accent-soft);
+    color: var(--mh-accent-ink);
+    font-family: $font-mono;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-bottom: 2.5rem;
   }
 
-  .arch-pillar-card {
-    background-color: #ffffff;
-    border: 1px solid $color-border-subtle;
-    border-radius: $radius-xs;
-    padding: clamp(2rem, 3.5vw, 3rem);
-    position: relative;
-    transition: all $transition-base;
+  .pillar-label {
+    font-family: $font-display;
+    font-size: clamp(1.7rem, 2.6vw, 2.2rem);
+    font-weight: 600;
+    color: var(--mh-ink);
+    margin-bottom: 0.65rem;
+  }
 
-    &:hover {
-      border-color: $color-accent;
-      transform: translateY(-3px);
-      box-shadow: 0 16px 36px rgba(10, 31, 68, 0.06);
+  .pillar-detail {
+    font-size: 0.94rem;
+    line-height: 1.7;
+    color: var(--mh-muted);
+  }
 
-      .pillar-underline {
-        width: 100%;
-        background-color: $color-accent;
-      }
-    }
+  .pillar-underline {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--mh-gradient-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s $ease-out-editorial;
+  }
 
-    .pillar-num {
-      font-family: $font-mono;
-      font-size: $font-size-xs;
-      color: $color-accent;
-      font-weight: 700;
-      margin-bottom: 0.75rem;
-      display: block;
-    }
-
-    .pillar-label {
-      font-family: $font-serif;
-      font-size: 1.5rem;
-      color: $color-primary;
-      margin-bottom: 0.75rem;
-      letter-spacing: 0.06em;
-    }
-
-    .pillar-detail {
-      font-family: $font-serif;
-      font-size: 0.9375rem;
-      line-height: $lh-relaxed;
-      color: $color-text-secondary;
-    }
-
-    .pillar-underline {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 40px;
-      height: 2px;
-      background-color: transparent;
-      transition: width $transition-slow, background-color $transition-slow;
-    }
+  &:hover .pillar-underline {
+    transform: scaleX(1);
   }
 }
 
 .architecture-visual-section {
-  background: linear-gradient(180deg, #071530 0%, #0a1f44 50%, #071530 100%);
-  border-top: 1px solid rgba(37, 99, 235, 0.25);
-  border-bottom: 1px solid rgba(37, 99, 235, 0.25);
-
   .visual-header {
-    margin-bottom: 3.5rem;
+    max-width: 46rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
 
-    .text-blue-300 {
-      color: #93c5fd;
-    }
+  .visual-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    @include technical-label;
+    font-size: 0.72rem;
+    color: #9cc0ff;
+    margin-bottom: 1rem;
 
-    .text-white {
-      color: #ffffff;
-      margin-top: 0.5rem;
-      margin-bottom: 1rem;
-    }
-
-    .text-slate-300 {
-      color: rgba(248, 250, 255, 0.8);
-      max-width: 720px;
+    &::before {
+      content: '';
+      width: 1.5rem;
+      height: 1px;
+      background: currentColor;
     }
   }
-}
 
-.disciplines-section {
-  background-color: $color-bg;
-}
+  .visual-title {
+    font-family: $font-display;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 600;
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 1rem;
 
+    em {
+      font-style: italic;
+      background: linear-gradient(100deg, #8fb8ff, #c7d9ff 60%, #7fa6ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  }
+
+  .visual-desc {
+    font-size: 1.02rem;
+    line-height: 1.7;
+    color: rgba(230, 237, 255, 0.72);
+  }
+}

@@ -2,46 +2,32 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, AlertCircle, RefreshCw } from 'lucide-react';
 import { cmsService } from '../services/cmsService';
-import HeroCarousel from '../components/hero/HeroCarousel';
-import HeroContent from '../components/hero/HeroContent';
+import HomeHero from '../components/hero/HomeHero';
 import StatStrip from '../components/common/StatStrip';
 import JourneySection from '../components/journey/JourneySection';
 import SectionHeading from '../components/common/SectionHeading';
 import ServiceGrid from '../components/services/ServiceGrid';
-import ProjectShowcase from '../components/projects/ProjectShowcase';
+import ProjectDeck from '../components/projects/ProjectDeck';
 import CTASection from '../components/common/CTASection';
 import GovtSection from '../components/home/GovtSection';
 import './HomePage.scss';
 
 export default function HomePage() {
-  const [slides, setSlides] = useState(cmsService.getHeroSlides() || []);
   const [services, setServices] = useState(cmsService.getServices() || []);
   const [projects, setProjects] = useState(cmsService.getProjects() || []);
   const [syncStatus, setSyncStatus] = useState(cmsService.getStatus());
-  const [heroIndex, setHeroIndex] = useState(0);
 
   useEffect(() => {
-    const unsubSlides = cmsService.subscribe('hero_slides', (val) => setSlides(val || []));
     const unsubServices = cmsService.subscribe('services', (val) => setServices(val || []));
     const unsubProjects = cmsService.subscribe('projects', (val) => setProjects(val || []));
     const unsubStatus = cmsService.subscribe('__status__', setSyncStatus);
 
     return () => {
-      unsubSlides();
       unsubServices();
       unsubProjects();
       unsubStatus();
     };
   }, []);
-
-  // Auto-advance carousel every 7s if slides exist
-  useEffect(() => {
-    if (!slides || slides.length <= 1) return;
-    const timer = setInterval(() => {
-      setHeroIndex((prev) => (prev + 1) % slides.length);
-    }, 7000);
-    return () => clearInterval(timer);
-  }, [slides]);
 
   const handleRetry = () => {
     cmsService.initRemoteSync(true).catch(() => {});
@@ -49,6 +35,13 @@ export default function HomePage() {
 
   const displayedServices = Array.isArray(services) ? services.slice(0, 4) : [];
   const displayedProjects = Array.isArray(projects) ? projects.slice(0, 4) : [];
+
+  const projectsAction = (
+    <Link to="/projects" className="btn btn-outline projects-toggle-btn">
+      <span>View All Projects</span>
+      <ArrowRight size={15} className="btn-hover-arrow" />
+    </Link>
+  );
 
   return (
     <div className="home-page-root">
@@ -70,31 +63,8 @@ export default function HomePage() {
         </aside>
       )}
 
-      {/* 1. Full-Width Cinematic Hero Section */}
-      <section className="home-hero-section" aria-label="Hero Introduction">
-        {slides && slides.length > 0 ? (
-          <>
-            <HeroCarousel slides={slides} currentIndex={heroIndex} />
-            <HeroContent slides={slides} currentIndex={heroIndex} />
-          </>
-        ) : (
-          <div className="hero-loading-state">
-            <div className="hero-cinematic-overlay" />
-            <div className="container hero-loading-container">
-              {syncStatus.isLoading ? (
-                <div className="loading-indicator">
-                  <div className="loading-spinner" />
-                  <p>Loading live platform data from MongoDB...</p>
-                </div>
-              ) : (
-                <div className="empty-indicator">
-                  <p>No active hero slides published in MongoDB.</p>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-      </section>
+      {/* 1. Hero — approved reference composition */}
+      <HomeHero />
 
       {/* 2. Institutional Trust Statistics Strip */}
       <StatStrip />
@@ -103,11 +73,12 @@ export default function HomePage() {
       <JourneySection />
 
       {/* 4. Digital Engineering Services */}
-      <section className="section section-light home-services-section" aria-label="Digital Engineering Disciplines">
+      <section className="section section-grid home-services-section" aria-label="Digital Engineering Disciplines">
         <div className="container">
           <SectionHeading
             eyebrow="Capabilities & Disciplines"
             title="Our Services"
+            description="Engineering disciplines we deliver end to end, from first architecture to production."
             alignment="split"
             action={
               <Link to="/services" className="btn btn-outline services-toggle-btn">
@@ -138,29 +109,32 @@ export default function HomePage() {
       {/* 5. Proven Production Realities (Featured Projects) */}
       <section className="section section-light home-projects-section" aria-label="Production Case Studies">
         <div className="container">
-          <SectionHeading
-            eyebrow="Proven Production Realities"
-            title="Our Published Work"
-            alignment="split"
-            action={
-              <Link to="/projects" className="btn btn-outline projects-toggle-btn">
-                <span>View All Projects</span>
-                <ArrowRight size={15} className="btn-hover-arrow" />
-              </Link>
-            }
-          />
-
           {displayedProjects.length > 0 ? (
-            <ProjectShowcase projects={displayedProjects} />
-          ) : syncStatus.isLoading ? (
-            <div className="cms-section-loading">
-              <div className="loading-spinner" />
-              <p>Loading verified projects from database...</p>
-            </div>
+            <ProjectDeck
+              projects={displayedProjects}
+              eyebrow="Proven Production Realities"
+              title="Our Published Work"
+              action={projectsAction}
+            />
           ) : (
-            <div className="cms-section-empty">
-              <p>No production projects currently published in MongoDB.</p>
-            </div>
+            <>
+              <SectionHeading
+                eyebrow="Proven Production Realities"
+                title="Our Published Work"
+                alignment="split"
+                action={projectsAction}
+              />
+              {syncStatus.isLoading ? (
+                <div className="cms-section-loading">
+                  <div className="loading-spinner" />
+                  <p>Loading verified projects from database...</p>
+                </div>
+              ) : (
+                <div className="cms-section-empty">
+                  <p>No production projects currently published in MongoDB.</p>
+                </div>
+              )}
+            </>
           )}
         </div>
       </section>

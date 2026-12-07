@@ -1,225 +1,179 @@
-﻿@use '../../styles/variables' as *;
+@use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
 .leader-profile-card {
-  border-radius: $radius-xs;
-  padding: clamp(1.5rem, 4vw, 4rem);
-  transition: all $transition-base;
-
-  // Light Variant (White Architectural)
-  &.is-light-variant {
-    background-color: #ffffff;
-    border: 1px solid rgba(10, 31, 68, 0.1);
-    box-shadow: 0 10px 30px rgba(10, 31, 68, 0.04);
-
-    .leader-info-column {
-      .leader-name-header {
-        .leader-role-track {
-          color: $color-secondary;
-        }
-
-        .leader-name {
-          color: $color-primary;
-        }
-      }
-
-      .leader-bio-paragraphs .leader-bio-p {
-        color: $color-text-secondary;
-      }
-
-      .leader-quote {
-        background-color: rgba(37, 99, 235, 0.06);
-        border-left: 4px solid #2563eb;
-        color: $color-primary;
-
-        .quote-attribution {
-          color: $color-secondary;
-        }
-      }
-    }
-  }
-
-  // Dark Variant (Royal Deep Obsidian Navy)
-  &.is-dark-variant {
-    background: linear-gradient(145deg, #051330 0%, #071c42 55%, #041029 100%);
-    border: 1px solid rgba(56, 189, 248, 0.25);
-    box-shadow: 0 20px 50px rgba(2, 6, 20, 0.35);
-
-    .leader-media-column {
-      .leader-image-frame {
-        border-color: rgba(56, 189, 248, 0.3);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-      }
-
-      .leader-designation-badge {
-        background-color: rgba(3, 12, 32, 0.7);
-        border-color: rgba(56, 189, 248, 0.2);
-
-        .badge-tag {
-          color: #38bdf8;
-        }
-
-        .badge-title {
-          color: #ffffff;
-        }
-      }
-    }
-
-    .leader-info-column {
-      .leader-name-header {
-        .leader-role-track {
-          color: #38bdf8;
-        }
-
-        .leader-name {
-          color: #ffffff;
-          text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
-        }
-      }
-
-      .leader-bio-paragraphs .leader-bio-p {
-        color: rgba(226, 232, 240, 0.88);
-      }
-
-      .leader-quote {
-        background-color: rgba(7, 24, 60, 0.85);
-        border: 1px solid rgba(56, 189, 248, 0.25);
-        border-left: 4px solid #38bdf8;
-        color: #ffffff;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-
-        .quote-attribution {
-          color: #93c5fd;
-        }
-      }
-    }
-  }
+  @include card($radius-xl);
+  overflow: hidden;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
 }
 
 .leader-profile-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(2.5rem, 5vw, 4.5rem);
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
 
   @include respond-to(lg) {
-    grid-template-columns: 360px 1fr;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr);
+
+    .is-reversed & {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr);
+
+      .leader-media-column {
+        order: 2;
+      }
+    }
   }
 }
 
 .leader-media-column {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+  position: relative;
+}
 
-  .leader-image-frame {
-    position: relative;
-    width: 100%;
-    height: clamp(280px, 55vw, 440px);
-    border-radius: $radius-xs;
-    overflow: hidden;
-    background-color: $color-primary;
-    border: 1px solid rgba(18, 58, 114, 0.15);
+.leader-image-frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  background: var(--mh-surface-2);
+  border: 1px solid var(--mh-border);
 
-    .leader-portrait-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 20%;
-    }
-
-    .leader-frame-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, transparent 60%, rgba(10, 31, 68, 0.65) 100%);
-    }
+  &::before {
+    // Gradient ring that lights up on hover
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--mh-gradient-accent);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity $transition-base;
   }
 
-  .leader-designation-badge {
-    padding: 1.25rem;
-    background-color: $color-surface;
-    border: 1px solid $color-border-subtle;
-    border-radius: $radius-xs;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-
-    .badge-tag {
-      font-family: $font-sans;
-      font-size: $font-size-2xs;
-      letter-spacing: 0.04em;
-      text-transform: capitalize;
-      color: $color-accent;
-      font-weight: 600;
-    }
-
-    .badge-title {
-      font-family: $font-sans;
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: $color-primary;
-      letter-spacing: 0.02em;
-      text-transform: capitalize;
-    }
+  .leader-profile-card:hover &::before {
+    opacity: 1;
   }
 }
 
-.leader-info-column {
+.leader-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 1s $ease-out-editorial;
+
+  .leader-profile-card:hover & {
+    transform: scale(1.035);
+  }
+}
+
+.leader-frame-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(2, 8, 23, 0.7) 100%);
+}
+
+.leader-frame-index {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 2;
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: $radius-pill;
+  background: rgba(2, 8, 23, 0.55);
+  color: #fff;
+  backdrop-filter: blur(6px);
+}
+
+.leader-designation-badge {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 2;
   display: flex;
   flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.85rem 1rem;
+  border-radius: $radius-md;
+  background: rgba(2, 8, 23, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 
-  .leader-name-header {
-    margin-bottom: 2rem;
-
-    .leader-role-track {
-      font-family: $font-sans;
-      font-size: $font-size-xs;
-      letter-spacing: 0.04em;
-      text-transform: capitalize;
-      color: $color-secondary;
-      font-weight: 600;
-      display: block;
-      margin-bottom: 0.5rem;
-    }
-
-    .leader-name {
-      font-family: $font-sans;
-      letter-spacing: -0.01em;
-      text-transform: capitalize;
-    }
+  .badge-tag {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #8ab6ff;
   }
 
-  .leader-bio-paragraphs {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    margin-bottom: 2.5rem;
+  .badge-title {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #fff;
+  }
+}
 
-    .leader-bio-p {
-      font-family: $font-sans;
-      font-size: $font-size-base;
-      line-height: $lh-relaxed;
-    }
+.leader-role-track {
+  @include eyebrow;
+  margin-bottom: 0.85rem;
+}
+
+.leader-name {
+  @include display-heading;
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  line-height: 1.05;
+}
+
+.leader-bio-paragraphs {
+  margin-top: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.leader-bio-p {
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--mh-text);
+}
+
+.leader-quote {
+  margin-top: 2rem;
+  font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+  padding: 1.25rem 1.5rem;
+  border-left: 0;
+  border-radius: $radius-md;
+  background: var(--mh-accent-soft);
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1rem;
+    bottom: 1rem;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--mh-gradient-accent);
   }
 
-  .leader-quote {
-    margin-top: auto;
-    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
-    padding: 1.5rem 1.75rem;
-    border-radius: $radius-xs;
+  p {
+    color: var(--mh-ink);
+  }
 
-    p {
-      margin: 0;
-      line-height: 1.6;
-    }
-
-    .quote-attribution {
-      font-family: $font-sans;
-      font-size: $font-size-sm;
-      font-style: normal;
-      margin-top: 1rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      text-transform: capitalize;
-    }
+  .quote-attribution {
+    margin-top: 0.75rem;
+    font-family: $font-sans;
+    font-style: normal;
+    font-size: 0.85rem;
+    color: var(--mh-muted);
   }
 }

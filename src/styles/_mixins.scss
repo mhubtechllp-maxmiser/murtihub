@@ -48,45 +48,93 @@
   box-sizing: border-box;
 }
 
-// Technical label
+// Eyebrow / technical label: small uppercase tracking with accent tick
 @mixin technical-label {
   font-family: $font-sans;
-  font-size: $font-size-xs;
+  font-size: 0.72rem;
   font-weight: 600;
-  text-transform: capitalize;
-  letter-spacing: 0.04em;
-  color: $color-accent;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: $color-accent-ink;
   display: inline-flex;
   align-items: center;
-  gap: $space-2;
+  gap: 0.7rem;
 }
 
-// Editorial headline
-@mixin editorial-heading {
-  font-family: $font-sans;
+@mixin eyebrow {
+  @include technical-label;
+
+  &::before {
+    content: '';
+    width: 22px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.8;
+  }
+}
+
+// Display heading in the editorial serif
+@mixin display-heading {
+  font-family: $font-display;
   font-weight: 600;
   letter-spacing: -0.015em;
-  line-height: $lh-tight;
+  line-height: 1.12;
   color: $color-primary;
+  text-transform: none;
 }
 
-// Thin architectural border
-@mixin technical-card {
-  background-color: $color-surface;
-  border: 1px solid $color-border-subtle;
-  border-radius: $radius-xs;
-  transition: border-color $transition-base, background-color $transition-base, transform $transition-base, box-shadow $transition-base;
+@mixin editorial-heading {
+  @include display-heading;
+}
 
+// Surface card with hairline border, top highlight and cursor spotlight
+// (spotlight position comes from --mx / --my set by the global spotlight helper).
+@mixin card($radius: $radius-lg) {
+  position: relative;
+  background:
+    radial-gradient(420px circle at var(--mx, 50%) var(--my, -20%), var(--mh-accent-soft), transparent 60%),
+    var(--mh-card-highlight),
+    var(--mh-surface);
+  border: 1px solid var(--mh-border);
+  border-radius: $radius;
+  transition:
+    border-color $transition-base,
+    transform $transition-base,
+    box-shadow $transition-base;
+}
+
+@mixin card-hover {
   &:hover {
-    border-color: $color-accent;
-    background-color: $color-white;
-    box-shadow: $shadow-md;
+    border-color: var(--mh-accent-line);
+    transform: translateY(-3px);
+    box-shadow: var(--mh-shadow-md), 0 0 0 1px var(--mh-accent-soft);
   }
+}
+
+@mixin technical-card {
+  @include card;
+  @include card-hover;
+}
+
+// Blueprint grid backdrop
+@mixin grid-backdrop($size: 64px) {
+  background-image:
+    linear-gradient(var(--mh-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mh-grid-line) 1px, transparent 1px);
+  background-size: $size $size;
+}
+
+// Gradient text
+@mixin gradient-text {
+  background: var(--mh-gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 // Focus ring for accessibility
 @mixin focus-ring {
-  outline: 2px solid $color-accent;
+  outline: 2px solid var(--mh-accent);
   outline-offset: 3px;
 }
 
@@ -96,4 +144,3 @@
     @content;
   }
 }
-

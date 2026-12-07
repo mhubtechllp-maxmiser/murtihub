@@ -1,73 +1,141 @@
 @use '../styles/variables' as *;
 @use '../styles/mixins' as *;
 
-.covenant-principles-section {
-  background-color: $color-bg;
+.covenant-page-root {
+  background: var(--mh-bg);
+}
 
-  .covenant-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 2rem;
+.covenant-principles-section .cms-status-banner {
+  margin-bottom: 2rem;
+}
 
-    @include respond-to(md) {
-      grid-template-columns: repeat(2, 1fr);
-    }
+.covenant-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+
+  @include respond-to(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.guarantee-box-section {
-  background-color: $color-surface;
+// Always-navy oath panel
+.covenant-guarantee-panel {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: $radius-xl;
+  padding: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4.5rem);
+  background:
+    radial-gradient(120% 80% at 85% 0%, rgba(59, 130, 246, 0.28), transparent 60%),
+    linear-gradient(160deg, #0a1a3c 0%, #061127 60%, #040b1c 100%);
+  border: 1px solid rgba(148, 179, 255, 0.18);
+  box-shadow: var(--mh-shadow-lg);
+  color: #e6edff;
+  text-align: center;
 
-  .covenant-guarantee-panel {
-    background: linear-gradient(135deg, #0a1f44 0%, #123a72 100%);
-    border: 1px solid rgba(37, 99, 235, 0.3);
-    border-radius: $radius-xs;
-    padding: clamp(2.5rem, 5vw, 4.5rem);
-    color: #ffffff;
-    box-shadow: 0 20px 48px rgba(10, 31, 68, 0.15);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgba(148, 179, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 179, 255, 0.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+  }
 
-    .panel-inner {
-      max-width: 800px;
-      margin: 0 auto;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-
-      .guarantee-badge {
-        font-family: $font-mono;
-        font-size: $font-size-2xs;
-        letter-spacing: 0.18em;
-        color: #93c5fd;
-        margin-bottom: 1rem;
-        display: block;
-      }
-
-      h2 {
-        color: #ffffff;
-        margin-bottom: 1.5rem;
-      }
-
-      p {
-        font-style: italic;
-        color: rgba(248, 250, 255, 0.9);
-        margin-bottom: 2rem;
-      }
-
-      .guarantee-seal {
-        padding: 0.5rem 1.25rem;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: $radius-xs;
-        background-color: rgba(0, 0, 0, 0.2);
-
-        .seal-text {
-          font-family: $font-mono;
-          font-size: $font-size-2xs;
-          letter-spacing: 0.14em;
-          color: #93c5fd;
-        }
-      }
-    }
+  .panel-inner {
+    position: relative;
+    max-width: 46rem;
+    margin: 0 auto;
   }
 }
 
+.guarantee-rings {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: -1;
+  pointer-events: none;
+
+  span {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 50%;
+    border: 1px solid rgba(148, 179, 255, 0.12);
+    transform: translate(-50%, -50%);
+
+    &:nth-child(1) { width: 360px; height: 360px; }
+    &:nth-child(2) { width: 560px; height: 560px; border-style: dashed; animation: spin 80s linear infinite; }
+    &:nth-child(3) { width: 780px; height: 780px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    span { animation: none !important; }
+  }
+}
+
+.guarantee-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.95rem;
+  border-radius: $radius-pill;
+  border: 1px solid rgba(148, 179, 255, 0.3);
+  background: rgba(59, 130, 246, 0.12);
+  @include technical-label;
+  font-size: 0.7rem;
+  color: #9cc0ff;
+  margin-bottom: 1.5rem;
+}
+
+.guarantee-title {
+  font-family: $font-display;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 600;
+  line-height: 1.1;
+  color: #fff;
+  margin-bottom: 1.5rem;
+
+  em {
+    font-style: italic;
+    background: linear-gradient(100deg, #8fb8ff, #c7d9ff 60%, #7fa6ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+.covenant-guarantee-panel .lead-paragraph {
+  font-family: $font-display;
+  font-style: italic;
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+  line-height: 1.7;
+  color: rgba(230, 237, 255, 0.82);
+}
+
+.guarantee-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 2.25rem;
+  padding: 0.55rem 1.2rem 0.55rem 0.55rem;
+  border-radius: $radius-pill;
+  border: 1px solid rgba(148, 179, 255, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+
+  img {
+    width: 2.2rem;
+    height: 2.2rem;
+    object-fit: contain;
+  }
+
+  .seal-text {
+    font-family: $font-mono;
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    color: rgba(230, 237, 255, 0.7);
+  }
+}

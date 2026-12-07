@@ -1,26 +1,17 @@
-﻿import React from 'react';
+import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import './Projects.scss';
 
 export default function ProjectCard({ project, index }) {
-  const { id, slug, name, status, description, image, gridSpan, liveUrl, clientName, clientType, sector, year, scope, outcome } = project;
+  const { id, slug, name, status, description, image, liveUrl, clientName, clientType, sector, year, scope, outcome } = project;
   const caseMeta = [clientType, sector, year].filter((x) => x && x.trim());
-  // 1st, 3rd, 5th -> odd (light variant) | 2nd, 4th, 6th -> even (blue variant)
-  const isEven = (index + 1) % 2 === 0;
   const projectUrl = liveUrl || `https://${slug}.murtihub.co.in`;
 
   return (
     <article
-      className={`project-editorial-card ${gridSpan || ''} ${
-        isEven ? 'is-blue-variant' : 'is-light-variant'
-      } card-idx-${index}`}
+      className={`project-editorial-card mh-spot card-idx-${index}`}
       data-project-id={id}
     >
-      {/* Decorative backdrop elements positioned absolutely within the article card */}
-      <div className="card-ambient-glow" aria-hidden="true" />
-      <div className="card-blueprint-grid" aria-hidden="true" />
-      <div className="card-accent-beam" aria-hidden="true" />
-
       <a
         href={projectUrl}
         target="_blank"
@@ -30,13 +21,25 @@ export default function ProjectCard({ project, index }) {
       >
         {/* Visual Media Container */}
         <div className="project-media-wrapper">
-          <img
-            src={image}
-            alt={name}
-            className="project-image"
-            loading="lazy"
-          />
+          <div className="project-browser-bar" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+            <em>{projectUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}</em>
+          </div>
+          <div className="project-image-pan">
+            <img
+              src={image}
+              alt={name}
+              className="project-image"
+              loading="lazy"
+            />
+          </div>
           <div className="project-image-gradient" aria-hidden="true" />
+          <span className="project-shine" aria-hidden="true" />
+          <span className="project-visit-cursor" aria-hidden="true">
+            Visit <ArrowUpRight size={14} />
+          </span>
 
           <div className="project-overlay-header">
             <span className="project-index-num">{id}</span>
@@ -90,6 +93,7 @@ export default function ProjectCard({ project, index }) {
           </div>
         </div>
       </a>
+      <span className="project-card-glare" aria-hidden="true" />
     </article>
   );
 }

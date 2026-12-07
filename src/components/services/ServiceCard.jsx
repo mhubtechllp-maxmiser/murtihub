@@ -1,49 +1,42 @@
-﻿import React from 'react';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
 import './Services.scss';
 
 export default function ServiceCard({ service, index }) {
   const { id, title, description, tags, cardLayout } = service;
-  // 1st, 3rd, 5th -> odd (light variant) | 2nd, 4th, 6th -> even (blue variant)
-  const isEven = (index + 1) % 2 === 0;
+  const tagList = Array.isArray(tags) ? tags : [];
 
   return (
     <article
-      className={`service-card layout-${cardLayout || 'default'} ${
-        isEven ? 'is-blue-variant' : 'is-light-variant'
-      } card-index-${index}`}
+      className={`service-card mh-spot layout-${cardLayout || 'default'} card-index-${index}`}
       data-service-id={id}
+      data-reveal={index}
     >
-      <div className="service-card-inner">
-        {/* Decorative backdrop elements */}
-        <div className="card-ambient-glow" aria-hidden="true" />
-        <div className="card-blueprint-grid" aria-hidden="true" />
-        <div className="card-accent-beam" aria-hidden="true" />
-
-        {/* Card Header & Technical Identifier */}
-        <div className="card-top-spine">
-          <span className="service-number-badge">{id}</span>
-          <span className="service-side-label">MurtiHub // Discipline</span>
-          <div className="card-top-line" aria-hidden="true" />
+      <Link to="/services" className="service-card-link" aria-label={`${title} — view service details`}>
+        <div className="service-card-top">
+          <span className="service-number-badge">{id || String(index + 1).padStart(2, '0')}</span>
+          <span className="service-card-arrow" aria-hidden="true">
+            <ArrowUpRight size={18} />
+          </span>
         </div>
 
-        {/* Card Title & Content */}
-        <div className="card-main-content">
+        <div className="service-card-body">
           <h3 className="service-title">{title}</h3>
           <p className="service-desc">{description}</p>
         </div>
 
-        {/* Card Bottom Meta: Tags */}
-        <div className="card-footer-meta">
-          <div className="service-tags-list">
-            {tags.map((tag, idx) => (
-              <React.Fragment key={tag}>
-                <span className="tag-text">{tag}</span>
-                {idx < tags.length - 1 && <span className="tag-separator" aria-hidden="true">|</span>}
-              </React.Fragment>
+        {tagList.length > 0 && (
+          <ul className="service-tags-list" aria-label="Focus areas">
+            {tagList.map((tag) => (
+              <li key={tag} className="tag-text">
+                {tag}
+              </li>
             ))}
-          </div>
-        </div>
-      </div>
+          </ul>
+        )}
+        <span className="service-card-beam" aria-hidden="true" />
+      </Link>
     </article>
   );
 }

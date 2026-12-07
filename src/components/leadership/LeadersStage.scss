@@ -1,0 +1,373 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// ==========================================================================
+// LEADERS — "Aperture" showcase. `.is-pinned` (added by GSAP on desktop)
+// stacks every leader in one locked full-screen stage.
+// ==========================================================================
+
+.lx {
+  position: relative;
+  background:
+    radial-gradient(60% 50% at 30% 50%, var(--mh-accent-soft), transparent 70%),
+    var(--mh-bg);
+  overflow: clip;
+}
+
+.lx-stage {
+  position: relative;
+  padding: clamp(4rem, 8vw, 7rem) 0;
+}
+
+.lx.is-pinned .lx-stage {
+  display: flex;
+  align-items: center;
+  height: 100vh;
+  padding: 76px 0 0;
+}
+
+// giant outlined first name drifting behind
+.lx-bgname {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+
+  span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 4%;
+    font-family: $font-display;
+    font-size: clamp(8rem, 21vw, 22rem);
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    text-align: center;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--mh-accent) 22%, transparent);
+    opacity: 0;
+  }
+}
+
+.lx:not(.is-pinned) .lx-bgname {
+  display: none;
+}
+
+// ── Slides ──────────────────────────────────────────────────────────────────
+.lx-slides {
+  position: relative;
+  display: grid;
+  gap: clamp(4rem, 9vw, 7rem);
+  width: 100%;
+}
+
+.lx.is-pinned .lx-slides {
+  gap: 0;
+
+  > .lx-slide {
+    grid-area: 1 / 1;
+  }
+}
+
+.lx-slide {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+
+  &.is-flipped {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+
+    .lx-media {
+      order: 2;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    &,
+    &.is-flipped {
+      grid-template-columns: 1fr;
+
+      .lx-media {
+        order: 0;
+      }
+    }
+  }
+}
+
+// ── Portrait ────────────────────────────────────────────────────────────────
+.lx-media {
+  display: flex;
+  justify-content: center;
+  perspective: 1400px;
+}
+
+.lx-portrait {
+  --ph: min(62vh, 560px);
+
+  position: relative;
+  height: var(--ph);
+  aspect-ratio: 0.8;
+  margin: 0;
+  transform-origin: 0% 50%;
+
+  @media (max-width: 1023px) {
+    --ph: min(110vw, 520px);
+  }
+}
+
+.lx-rings {
+  position: absolute;
+  inset: -14%;
+  width: 128%;
+  height: 128%;
+  overflow: visible;
+  pointer-events: none;
+
+  .lx-ring {
+    fill: none;
+    stroke: var(--mh-accent);
+    stroke-width: 0.25;
+    opacity: 0.55;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+
+  .lx-ring--dash {
+    stroke-width: 0.5;
+    stroke-dasharray: 0.6 2.4;
+    opacity: 0.8;
+    animation: lxSpin 40s linear infinite;
+  }
+}
+
+@keyframes lxSpin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.lx-photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--mh-surface-2);
+  border: 1px solid var(--mh-accent-line);
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--mh-accent) 8%, transparent),
+    0 50px 90px -40px rgba(2, 8, 30, 0.85),
+    0 0 60px -20px var(--mh-accent);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(3, 8, 22, 0.75) 100%);
+  }
+}
+
+.lx-num {
+  position: absolute;
+  top: -0.2em;
+  left: -0.55em;
+  font-family: $font-display;
+  font-size: clamp(3.5rem, 7vw, 6rem);
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+  color: var(--mh-ink);
+  text-shadow: 0 10px 30px rgba(2, 8, 30, 0.6);
+  @include gradient-text;
+}
+
+.lx-badge {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  background: rgba(5, 12, 32, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+
+  small {
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #8db4ff;
+  }
+
+  span {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #fff;
+  }
+}
+
+// ── Copy ────────────────────────────────────────────────────────────────────
+.lx-role {
+  @include eyebrow;
+  display: inline-flex;
+  margin-bottom: 1rem;
+}
+
+.lx-name {
+  @include display-heading;
+  font-size: clamp(2.2rem, min(4.4vw, 6vh), 3.8rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: clamp(1rem, 2.4vh, 1.5rem);
+  perspective: 600px;
+}
+
+.lx-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.lx-char {
+  display: inline-block;
+  transform-origin: 50% 100%;
+}
+
+.lx-space {
+  width: 0.26em;
+}
+
+.lx-bio {
+  display: grid;
+  gap: 0.8rem;
+
+  p {
+    font-size: clamp(0.88rem, min(1.05vw, 1.9vh), 1rem);
+    line-height: 1.68;
+    color: var(--mh-muted);
+  }
+
+  p:first-child {
+    color: var(--mh-ink-2);
+    font-weight: 500;
+  }
+}
+
+.lx-quote {
+  position: relative;
+  margin-top: clamp(1.2rem, 3vh, 2rem);
+  padding: clamp(1.1rem, 2.4vh, 1.6rem) clamp(1.2rem, 2vw, 1.8rem);
+  border-radius: 20px;
+  border: 1px solid var(--mh-accent-line);
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--mh-accent) 18%, transparent), transparent 60%),
+    var(--mh-surface);
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 18%;
+    bottom: 18%;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--mh-gradient-accent);
+    box-shadow: 0 0 14px var(--mh-accent);
+  }
+
+  p {
+    font-family: $font-display;
+    font-size: clamp(1.1rem, min(1.6vw, 2.7vh), 1.5rem);
+    font-style: italic;
+    line-height: 1.45;
+    color: var(--mh-ink);
+  }
+
+  footer {
+    margin-top: 0.8rem;
+    font-size: 0.8rem;
+    color: var(--mh-muted);
+  }
+}
+
+// ── Progress rail (pinned only) ─────────────────────────────────────────────
+.lx-rail {
+  --p: 0;
+
+  position: absolute;
+  right: clamp(1rem, 2.5vw, 2.5rem);
+  top: 50%;
+  display: grid;
+  gap: 2.6rem;
+  list-style: none;
+  translate: 0 -40%;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    right: 0.95rem;
+    top: 0.4rem;
+    bottom: 0.4rem;
+    width: 1px;
+    background: var(--mh-border-strong);
+  }
+
+  &::after {
+    background: var(--mh-accent);
+    box-shadow: 0 0 8px var(--mh-accent);
+    transform: scaleY(var(--p));
+    transform-origin: top;
+  }
+
+  li {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    border: 1px solid var(--mh-border-strong);
+    background: var(--mh-bg);
+    font-family: $font-mono;
+    font-size: 0.62rem;
+    color: var(--mh-muted);
+    transition:
+      background 0.4s ease,
+      color 0.4s ease,
+      border-color 0.4s ease,
+      box-shadow 0.4s ease;
+  }
+
+  .lx:not(.is-pinned) & {
+    display: none;
+  }
+}
+
+@for $i from 0 through 7 {
+  .lx-rail[data-active='#{$i}'] li[data-i='#{$i}'] {
+    background: var(--mh-accent);
+    border-color: var(--mh-accent);
+    color: #fff;
+    box-shadow: 0 0 0 5px var(--mh-accent-soft), 0 0 16px var(--mh-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lx-ring--dash {
+    animation: none;
+  }
+}

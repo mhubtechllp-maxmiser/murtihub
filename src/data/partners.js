@@ -1,5 +1,6 @@
-// Partners & products shown on /partners.
-// Only verified facts go here. MakeOnward copy is taken from makeonward.com.
+// Default partners & products for /partners, used until an admin saves the
+// "Partners & Products" editor in the studio. Only verified facts go here:
+// MakeOnward copy is from makeonward.com, Laxaya copy from laxaya.in.
 
 export const partners = [
   {
@@ -33,6 +34,7 @@ export const products = [
     statusLabel: 'Live',
     category: 'AI Learning Platform',
     logo: '/images/partners/laxaya-logo.png',
+    accent: '#ff7a1a',
     url: 'https://laxaya.in',
     domain: 'laxaya.in',
     // copy below is taken from laxaya.in

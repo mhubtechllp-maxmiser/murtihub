@@ -27,13 +27,13 @@ export default function PartnersHero({ partners, products }) {
   }, []);
 
   const partner = partners[0];
-  const live = products.find((p) => p.status === 'live');
+  const live = products.find((p) => p.status === 'live') || null;
   const building = products.find((p) => p.status !== 'live');
 
   const projects = Array.isArray(stats) ? stats.find((s) => s.id === 'stat-projects') : null;
   const shownStats = [
-    { icon: Handshake, value: pad(partners.length), label: partners.length === 1 ? 'Trusted Partner' : 'Trusted Partners' },
-    { icon: Layers, value: pad(products.length), label: 'In-house Products' },
+    partners.length > 0 && { icon: Handshake, value: pad(partners.length), label: partners.length === 1 ? 'Trusted Partner' : 'Trusted Partners' },
+    products.length > 0 && { icon: Layers, value: pad(products.length), label: products.length === 1 ? 'In-house Product' : 'In-house Products' },
     projects && { icon: Rocket, value: `${projects.number}${projects.suffix || ''}`, label: projects.label },
   ].filter(Boolean);
 
@@ -49,25 +49,35 @@ export default function PartnersHero({ partners, products }) {
         <span className="ph-shade" />
 
         {/* glass cards, sitting where the glowing links end */}
+        {live && (
         <span className="ph-chip ph-chip--top" style={{ '--d': 0 }}>
           <span className="ph-chip-icon ph-chip-icon--laxaya">
             <Sparkles size={22} strokeWidth={1.8} />
           </span>
           <span>
-            <strong>{live?.name}</strong>
-            <small>{live?.category}</small>
+            <strong>{live.name}</strong>
+            <small>{live.category || live.statusLabel}</small>
           </span>
         </span>
+        )}
 
+        {partner && (
         <span className="ph-chip ph-chip--left" style={{ '--d': 1 }}>
-          <span className="ph-chip-icon ph-chip-icon--logo">
-            <img src={partner.logo} alt="" width="512" height="512" />
-          </span>
+          {partner.logo ? (
+            <span className="ph-chip-icon ph-chip-icon--logo">
+              <img src={partner.logo} alt="" width="512" height="512" />
+            </span>
+          ) : (
+            <span className="ph-chip-icon">
+              <Handshake size={21} strokeWidth={1.8} />
+            </span>
+          )}
           <span>
             <strong>{partner.name}</strong>
             <small>{partner.kind}</small>
           </span>
         </span>
+        )}
 
         {building && (
           <span className="ph-chip ph-chip--right" style={{ '--d': 2 }}>
@@ -114,14 +124,18 @@ export default function PartnersHero({ partners, products }) {
           </p>
 
           <div className="ph-actions">
-            <a href="#partners" className="ph-btn ph-btn--solid" onClick={go('partners')}>
-              <Handshake size={20} aria-hidden="true" />
-              Our Partners
-            </a>
-            <a href="#products" className="ph-btn ph-btn--ghost" onClick={go('products')}>
-              <Box size={20} aria-hidden="true" />
-              Our Products
-            </a>
+            {partners.length > 0 && (
+              <a href="#partners" className="ph-btn ph-btn--solid" onClick={go('partners')}>
+                <Handshake size={20} aria-hidden="true" />
+                Our Partners
+              </a>
+            )}
+            {products.length > 0 && (
+              <a href="#products" className={`ph-btn ${partners.length ? 'ph-btn--ghost' : 'ph-btn--solid'}`} onClick={go('products')}>
+                <Box size={20} aria-hidden="true" />
+                Our Products
+              </a>
+            )}
           </div>
 
           <ul className="ph-stats">

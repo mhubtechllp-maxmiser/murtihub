@@ -18,6 +18,7 @@ import {
   Info,
   Layers,
   BadgeCheck,
+  Handshake,
 } from 'lucide-react';
 import { cmsService } from '../services/cmsService';
 import { api } from '../services/api';
@@ -33,6 +34,7 @@ import ServicesEditor from '../components/admin/ServicesEditor';
 import DeliveryCapabilitiesEditor from '../components/admin/DeliveryCapabilitiesEditor';
 import ComplianceEditor from '../components/admin/ComplianceEditor';
 import HomeGovtEditor from '../components/admin/HomeGovtEditor';
+import PartnersEditor from '../components/admin/PartnersEditor';
 import './AdminStudioPage.scss';
 
 export default function AdminStudioPage() {
@@ -265,6 +267,15 @@ export default function AdminStudioPage() {
               >
                 <Info size={18} />
                 <span>About Page Content</span>
+              </button>
+
+              <button
+                type="button"
+                className={`admin-tab-btn ${activeTab === 'partners' ? 'is-active' : ''}`}
+                onClick={() => setActiveTab('partners')}
+              >
+                <Handshake size={18} />
+                <span>Partners & Products</span>
               </button>
 
               <button
@@ -640,6 +651,8 @@ export default function AdminStudioPage() {
             {activeTab === 'company' && <CompanyProfileEditor />}
 
             {activeTab === 'about' && <AboutProfileEditor />}
+
+            {activeTab === 'partners' && <PartnersEditor />}
 
             {activeTab === 'compliance' && (
               <>

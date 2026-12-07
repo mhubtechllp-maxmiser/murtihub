@@ -7,6 +7,7 @@
 
 import { api } from './api';
 import { mainNavigation, footerNavigation } from '../data/navigation';
+import { partners as defaultPartners, products as defaultProducts } from '../data/partners';
 import { journeyStages as staticJourneyStages } from '../data/journeyStages';
 import { architectureData as staticArchitectureData } from '../data/architectureData';
 import { techArsenalData as staticTechArsenalData } from '../data/techArsenalData';
@@ -122,6 +123,7 @@ if (typeof window !== 'undefined') {
     'delivery_capabilities',
     'compliance',
     'home_govt',
+    'partners_page',
   ].forEach((key) => {
     const cached = getCached(key);
     if (cached !== null) {
@@ -185,6 +187,7 @@ export const cmsService = {
           cmsState.delivery_capabilities = data.delivery_capabilities || null;
           cmsState.compliance = data.compliance || null;
           cmsState.home_govt = data.home_govt || null;
+          cmsState.partners_page = data.partners_page || null;
 
           // Cache verified database responses for offline resilience
           Object.entries(cmsState).forEach(([key, val]) => {
@@ -321,6 +324,21 @@ export const cmsService = {
   },
   async updateHomeGovt(data) {
     await this.persistKey('home_govt', data);
+    return data;
+  },
+
+  // ==========================================
+  // PARTNERS & PRODUCTS (/partners) — falls back to the verified defaults
+  // ==========================================
+  getPartnersPage() {
+    const d = cmsState.partners_page;
+    return {
+      partners: Array.isArray(d?.partners) ? d.partners : defaultPartners,
+      products: Array.isArray(d?.products) ? d.products : defaultProducts,
+    };
+  },
+  async updatePartnersPage(data) {
+    await this.persistKey('partners_page', data);
     return data;
   },
 

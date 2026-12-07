@@ -1,8 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Globe2, School, Hammer } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { partners, products } from '../data/partners';
+import { cmsService } from '../services/cmsService';
 import CTASection from '../components/common/CTASection';
 import PartnersHero from '../components/partners/PartnersHero';
 import './PartnersPage.scss';
@@ -11,9 +11,24 @@ gsap.registerPlugin(ScrollTrigger);
 
 const pad = (n) => String(n).padStart(2, '0');
 
+const initials = (name = '') =>
+  name
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
 export default function PartnersPage() {
   const rootRef = useRef(null);
+  const [data, setData] = useState(() => cmsService.getPartnersPage());
 
+  useEffect(() => cmsService.subscribe('partners_page', () => setData(cmsService.getPartnersPage())), []);
+
+  const partners = data.partners || [];
+  const products = data.products || [];
   const liveProducts = products.filter((p) => p.status === 'live');
   const upcoming = products.filter((p) => p.status !== 'live');
 
@@ -56,19 +71,20 @@ export default function PartnersPage() {
       });
     });
     return () => mm.revert();
-  }, []);
+  }, [data]);
 
   return (
     <div className="partners-page-root" ref={rootRef}>
       <PartnersHero partners={partners} products={products} />
 
       {/* ── Partner ──────────────────────────────────────────── */}
+      {partners.length > 0 && (
       <section className="pt-section" id="partners">
         <div className="container">
           <header className="pt-head" data-reveal>
             <span className="pt-eyebrow">Partner</span>
             <h2>
-              The studio we <em>build with.</em>
+              {partners.length === 1 ? 'The studio' : 'Studios'} we <em>build with.</em>
             </h2>
           </header>
 
@@ -81,29 +97,38 @@ export default function PartnersPage() {
                 <span className="pt-link-line">
                   <i />
                 </span>
-                <span className="pt-link-mark pt-link-mark--logo">
-                  <img src={p.logo} alt="" width="512" height="512" />
-                </span>
+                {p.logo ? (
+                  <span className="pt-link-mark pt-link-mark--logo">
+                    <img src={p.logo} alt="" width="512" height="512" />
+                  </span>
+                ) : (
+                  <span className="pt-link-mark">{initials(p.name)}</span>
+                )}
               </div>
 
               <div className="pt-card-body">
                 <div className="pt-card-main">
-                  <span className="pt-kind">{p.kind}</span>
+                  {p.kind && <span className="pt-kind">{p.kind}</span>}
                   <h3 className="pt-name">{p.name}</h3>
-                  <p className="pt-tagline">{p.tagline}</p>
-                  <p className="pt-text">{p.description}</p>
-                  <p className="pt-loc">
-                    <Globe2 size={15} aria-hidden="true" />
-                    {p.location}
-                  </p>
-                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="pt-visit">
-                    <span>Visit {p.domain}</span>
-                    <span className="pt-visit-arrow" aria-hidden="true">
-                      <ArrowUpRight size={17} />
-                    </span>
-                  </a>
+                  {p.tagline && <p className="pt-tagline">{p.tagline}</p>}
+                  {p.description && <p className="pt-text">{p.description}</p>}
+                  {p.location && (
+                    <p className="pt-loc">
+                      <Globe2 size={15} aria-hidden="true" />
+                      {p.location}
+                    </p>
+                  )}
+                  {p.url && (
+                    <a href={p.url} target="_blank" rel="noopener noreferrer" className="pt-visit">
+                      <span>Visit {p.domain || p.name}</span>
+                      <span className="pt-visit-arrow" aria-hidden="true">
+                        <ArrowUpRight size={17} />
+                      </span>
+                    </a>
+                  )}
                 </div>
 
+                {p.capabilities?.length > 0 && (
                 <div className="pt-card-side">
                   <span className="pt-side-label">What they do</span>
                   <ol className="pt-caps">
@@ -115,24 +140,27 @@ export default function PartnersPage() {
                     ))}
                   </ol>
                 </div>
+                )}
               </div>
             </article>
           ))}
         </div>
       </section>
+      )}
 
       {/* ── Products ─────────────────────────────────────────── */}
-      <section className="pt-section pt-section--products" id="products">
+      {products.length > 0 && (
+      <section className={`pt-section pt-section--products${partners.length ? '' : ' is-first'}`} id="products">
         <div className="container">
           <header className="pt-head" data-reveal>
-            <span className="pt-eyebrow">Our Products</span>
+            <span className="pt-eyebrow">Our Product{products.length === 1 ? '' : 's'}</span>
             <h2>
               What we are <em>building.</em>
             </h2>
           </header>
 
           {liveProducts.map((p) => (
-            <article className="pd-card" key={p.id} data-reveal>
+            <article className="pd-card" key={p.id} data-reveal style={p.accent ? { '--brand': p.accent } : undefined}>
               <div className="pd-scene" aria-hidden="true">
                 <span className="pd-glow" />
                 <span className="pd-dots" />
@@ -151,37 +179,43 @@ export default function PartnersPage() {
                     <i aria-hidden="true" />
                     {p.statusLabel}
                   </span>
-                  <span className="pd-tag">{p.category}</span>
+                  {p.category && <span className="pd-tag">{p.category}</span>}
                 </div>
 
-                <h3 className="pd-title">
-                  <img className="pd-logo" src={p.logo} alt={p.name} width="1978" height="656" />
+                <h3 className={`pd-title${p.logo ? '' : ' pd-title--text'}`}>
+                  {p.logo ? <img className="pd-logo" src={p.logo} alt={p.name} width="1978" height="656" /> : p.name}
                 </h3>
 
-                <p className="pd-tagline">{p.tagline}</p>
-                <p className="pd-text">{p.description}</p>
+                {p.tagline && <p className="pd-tagline">{p.tagline}</p>}
+                {p.description && <p className="pd-text">{p.description}</p>}
 
-                <ul className="pd-topics" aria-label="Topics">
-                  {p.topics.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
+                {p.topics?.length > 0 && (
+                  <ul className="pd-topics" aria-label="Topics">
+                    {p.topics.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
+                )}
 
-                <a href={p.url} target="_blank" rel="noopener noreferrer" className="pd-visit">
-                  Visit {p.domain}
-                  <ArrowUpRight size={17} aria-hidden="true" />
-                </a>
+                {p.url && (
+                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="pd-visit">
+                    Visit {p.domain || p.name}
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </a>
+                )}
               </div>
 
-              <ul className="pd-features">
-                {p.features.map((f, i) => (
-                  <li key={f.title}>
-                    <span>{pad(i + 1)}</span>
-                    <strong>{f.title}</strong>
-                    <p>{f.text}</p>
-                  </li>
-                ))}
-              </ul>
+              {p.features?.length > 0 && (
+                <ul className="pd-features">
+                  {p.features.map((f, i) => (
+                    <li key={f.title + i}>
+                      <span>{pad(i + 1)}</span>
+                      <strong>{f.title}</strong>
+                      {f.text && <p>{f.text}</p>}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </article>
           ))}
 
@@ -196,11 +230,11 @@ export default function PartnersPage() {
                     <Hammer size={13} aria-hidden="true" />
                     {p.statusLabel}
                   </span>
-                  <span className="pd-tag pd-tag--soft">{p.category}</span>
+                  {p.category && <span className="pd-tag pd-tag--soft">{p.category}</span>}
                 </div>
                 <h3>{p.name}</h3>
-                <p className="pd-next-tagline">{p.tagline}</p>
-                <p className="pd-next-text">{p.description}</p>
+                {p.tagline && <p className="pd-next-tagline">{p.tagline}</p>}
+                {p.description && <p className="pd-next-text">{p.description}</p>}
               </div>
               <span className="pd-next-bar" aria-hidden="true">
                 <i />
@@ -209,6 +243,7 @@ export default function PartnersPage() {
           ))}
         </div>
       </section>
+      )}
 
       <CTASection
         title="Want to build with us?"
